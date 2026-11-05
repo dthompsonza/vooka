@@ -1,0 +1,36 @@
+<mat-toolbar class="site-toolbar">
+  <div class="toolbar-content">
+    <a class="brand" routerLink="/" aria-label="VOOKA home">
+      <span class="brand-name">VOOKA</span>
+      <span class="brand-tagline">find stuff around you...</span>
+    </a>
+
+    <span class="toolbar-spacer"></span>
+
+    <button class="desktop-menu" mat-button [matMenuTriggerFor]="navigationMenu" aria-label="Menu">
+      Menu
+      <mat-icon>expand_more</mat-icon>
+    </button>
+    <button
+      class="mobile-menu"
+      mat-icon-button
+      [matMenuTriggerFor]="navigationMenu"
+      aria-label="Open menu"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <a class="auth-link" mat-button href="#" (click)="preventMockNavigation($event)">
+      Login / Sign up
+    </a>
+
+    <mat-menu #navigationMenu="matMenu">
+      <a mat-menu-item routerLink="/">Home</a>
+      <a mat-menu-item routerLink="/about">About</a>
+    </mat-menu>
+  </div>
+</mat-toolbar>
+
+<main>
+  <router-outlet />
+</main>

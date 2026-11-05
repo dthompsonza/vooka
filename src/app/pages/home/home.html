@@ -1,0 +1,32 @@
+<section class="listing-page" aria-labelledby="listing-heading">
+  <header class="page-intro">
+    <p class="eyebrow">LOCAL CLASSIFIEDS</p>
+    <h1 id="listing-heading">Find something around you</h1>
+    <p class="intro-copy">Explore services, opportunities, and finds close to home.</p>
+  </header>
+
+  <div class="item-grid">
+    @for (item of items; track item.id) {
+      <mat-card
+        class="listing-card"
+        [class.title-dark]="item.titleTone === 'dark'"
+        [class.title-light]="item.titleTone === 'light'"
+        role="article"
+        [attr.aria-label]="item.title"
+      >
+        <picture class="image-frame">
+          <source media="(max-width: 599px)" [srcset]="imageUrl(item.imageId, 400)" />
+          <img
+            [src]="imageUrl(item.imageId, 800)"
+            [alt]="item.imageAlt"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+        <div class="listing-title">
+          <h2>{{ item.title }}</h2>
+        </div>
+      </mat-card>
+    }
+  </div>
+</section>

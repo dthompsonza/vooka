@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.site-toolbar {
+  min-height: 76px;
+  height: auto;
+  padding: 0 clamp(16px, 4vw, 56px);
+  color: #fff;
+  background: #512da8;
+}
+
+.toolbar-content {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  line-height: 1.15;
+  text-decoration: none;
+}
+
+.brand-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.brand-tagline {
+  margin-top: 3px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.desktop-menu,
+.auth-link {
+  color: inherit !important;
+}
+
+.desktop-menu mat-icon {
+  margin-left: 4px;
+}
+
+.mobile-menu {
+  display: none;
+  color: inherit !important;
+}
+
+main {
+  min-height: calc(100vh - 76px);
+}
+
+@media (max-width: 699px) {
+  .site-toolbar {
+    min-height: 68px;
+    padding-inline: 12px;
+  }
+
+  .desktop-menu {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: inline-flex;
+  }
+
+  .auth-link {
+    padding-inline: 8px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .brand-tagline {
+    font-size: 0.68rem;
+  }
+
+  .auth-link {
+    font-size: 0.75rem;
+  }
+}
