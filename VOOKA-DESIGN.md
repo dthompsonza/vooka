@@ -7,17 +7,22 @@ proposed.
 
 ## Change and approval process
 
-1. Before implementing any requested addition, modification, or deletion, update
-   this document to describe the proposed change and its relevant design or
-   behavior decisions.
+The repository-level Copilot instructions in `.github/copilot-instructions.md`
+will tell coding agents to treat this document as the source of truth and
+require user confirmation before implementation. This file remains the durable,
+rebuildable product and design specification; the Copilot instructions file
+contains only the concise workflow rule and a reference here.
+
+1. Before implementing any requested addition, modification, or deletion,
+   update this document to describe the proposed change and its relevant design
+   or behavior decisions.
 2. Show the user the documented change and ask for confirmation.
 3. Do not change application code until the user confirms the documented
    change. If the user does not confirm, do not implement it.
 4. After implementation, update this document if the actual result or any
    necessary decision differs from what was approved.
-5. This specification itself is the requested durable record; keep it in the
-   project root and use it to reconstruct the app without relying on chat
-   history.
+5. Keep this specification in the project root and use it to reconstruct the
+   app without relying on chat history.
 
 ## Product overview
 
@@ -83,7 +88,7 @@ proposed.
 
 ## Technical direction
 
-- Build the app in `D:\Source\vooka`.
+- App location: `D:\Source\vooka\source\vooka-ui`.
 - Use Angular 22.2.4, the latest stable release available when implementation
   begins.
 - Use HTML5.
@@ -95,6 +100,19 @@ proposed.
   lavender-tinted page background.
 - Keep the initial implementation simple and easy to extend with additional
   features later.
+
+## Repository layout
+
+- The Angular project is located in `source/vooka-ui`, including its Angular
+  CLI configuration, package manifests, application source, and
+  project-specific configuration.
+- Keep repository-level files such as this specification and GitHub
+  configuration at the repository root.
+- Treat `source` as the home for independently maintained source projects;
+  future projects can be added as sibling directories of `vooka-ui`.
+- Keep each project self-contained for now. Do not introduce a monorepo
+  workspace or root-level command orchestration.
+- Use project-relative paths and run project commands from its directory.
 
 ## Initial implementation details
 
@@ -130,9 +148,9 @@ proposed.
 - The small-screen header uses an icon-only menu trigger; the larger-screen
   header uses a button explicitly labeled “Menu”. Both open Home and About
   navigation choices. Login/Signup is a non-navigating mock link.
-- Keep project files at the project root. Provide standard `npm start`,
-  `npm run build`, and `npm test` commands through the Angular CLI package
-  scripts.
+- Keep the Angular project files together under `source/vooka-ui`. Provide
+  standard `npm start`, `npm run build`, and `npm test` commands through that
+  project's Angular CLI package scripts.
 
 ## Future scope requiring separate approval
 

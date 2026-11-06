@@ -1,13 +1,15 @@
-# Vooka
+# Vooka UI
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.4.
+The Angular application lives in `source/vooka-ui` within the Vooka repository.
+This project was generated using [Angular CLI](https://github.com/angular/angular-cli)
+version 22.2.4.
 
 ## Development server
 
-To start a local development server, run:
+From this directory, start a local development server with:
 
 ```bash
-ng serve
+npm start
 ```
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
@@ -28,20 +30,20 @@ ng generate --help
 
 ## Building
 
-To build the project run:
+To build the project, run:
 
 ```bash
-ng build
+npm run build
 ```
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
 ## Running unit tests
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+To execute unit tests with the [Vitest](https://vitest.dev/) test runner, run:
 
 ```bash
-ng test
+npm test
 ```
 
 ## Running end-to-end tests

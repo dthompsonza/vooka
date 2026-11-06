@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "vooka": {
+    "vooka-ui": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -61,10 +61,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "vooka:build:production"
+              "buildTarget": "vooka-ui:build:production"
             },
             "development": {
-              "buildTarget": "vooka:build:development"
+              "buildTarget": "vooka-ui:build:development"
             }
           },
           "defaultConfiguration": "development"
