@@ -101,6 +101,103 @@ contains only the concise workflow rule and a reference here.
 - Keep the initial implementation simple and easy to extend with additional
   features later.
 
+## Proposed client NodeService design
+
+- The Angular client will have a `NodeService` responsible for retrieving nodes
+  near a supplied GPS point and radius in kilometers, and for retrieving node
+  and listing data from the backend.
+- A node has a unique integer `NodeID` and a `NodeLoc` GPS location represented
+  in decimal degrees. Other node fields are deferred until specified.
+- The nearby-node lookup returns a list of nodes matching the requested point
+  and radius. All GPS locations specified or used by the client, including
+  search points and node locations, use decimal degrees. The backend route and
+  request/response shape are not yet defined.
+- Node detail is requested over HTTPS from `/nodes/{NodeID}/`. The response
+  includes node data and available categories with their listing counts.
+- `NodeService` provides general-purpose operations to find nearby nodes, get
+  data for a node, and get listings for a node/category/page. It does not own
+  the UI's navigation, category selection, or request sequence. The active view
+  determines which operations to call and when, so different views can compose
+  these operations for their needs.
+- Listings are requested over HTTPS using
+  `/nodes/{NodeID}/{category}/{page}`. Page `0` is the first page. The caller
+  supplies the category and page; `NodeService` does not choose categories or
+  automatically fetch listings based on node details.
+- Each listing includes a thumbnail image and tagline text to overlay on the
+  image. Other listing fields and presentation details are deferred.
+- The backend base URL, nearby-node route, category identifier/URL format, and
+  exact response schemas remain open API-contract decisions.
+
+## Backend database decision
+
+- Use Supabase Database, a managed PostgreSQL database, as the backend store
+  for node and listing data.
+- Enable PostGIS for indexed geographic queries such as finding nodes within a
+  radius. All application GPS locations use decimal degrees.
+- The database is accessed by the backend HTTPS API; the client uses the API
+  rather than connecting directly to the database.
+- Start with Supabase's Free plan for evaluation. Free-tier inactivity pauses
+  and production pricing/hosting remain deployment considerations; the final
+  production plan is not yet decided.
+- The initial table count and exact schema remain open until node categories
+  and listing data are specified.
+
+## HTTP caching decision
+
+- Use Cloudflare edge caching for cacheable, public API `GET` responses, with a
+  30-minute shared cache lifetime.
+- Do not place authenticated or user-specific responses in a shared cache.
+- Node detail and node/category/page listing requests can be keyed by their
+  request URLs. Nearby-node requests only share entries when their location
+  and radius inputs match; any location bucketing strategy remains undecided.
+- Choose the specific Cloudflare cache configuration based on the eventual
+  API hosting setup. If the API is implemented as a Cloudflare Worker, use
+  Workers Cache.
+
+## Authentication decision
+
+- Use Supabase Auth for client sign-in, starting with Google as the enabled
+  identity provider. Other Supabase-supported identity providers may be added
+  later without changing the general account model.
+- Assign each application account a stable internal UUID `accountId`. Store
+  the authentication provider and provider subject/user ID as the external
+  identity mapping for that account.
+- Treat email address and optional phone number as profile/contact fields, not
+  as account identifiers. Do not rely on email alone to link identities.
+- The backend validates Supabase-issued authentication tokens when handling
+  authenticated API requests. Public node/listing responses remain distinct
+  from user-specific authenticated data.
+- Supabase Free is the initial evaluation tier; production tier selection and
+  any future identity-provider migration plan remain open.
+
+## Backend environments and deployment
+
+- Maintain two hosted environments: a shared Supabase Dev project and a
+  separate Supabase Production project. Local application development uses the
+  shared Dev project by default; a separate local Supabase stack is not
+  required for the initial workflow.
+- Keep backend service changes in source control. Use Supabase SQL migrations
+  for database schema and policy changes, `supabase/config.toml` for supported
+  project configuration, and versioned Edge Function code if Edge Functions
+  are used. Keep development seed data separate from production data.
+- Validate backend migrations and changes before deployment. A GitHub Actions
+  pipeline deploys approved changes to Dev first, then promotes the same
+  reviewed commit to Production after Dev validation and a manual approval
+  gate.
+- Maintain separate project references and secrets for Dev and Production.
+  Keep credentials out of source control. Once migrations are established,
+  make hosted database schema changes through versioned migrations rather
+  than direct dashboard edits.
+- If Cloudflare Workers or zone-level cache rules are used, keep their
+  deployable code/configuration in source control and deploy them through the
+  GitHub pipeline. The exact Cloudflare deployment mechanism depends on the
+  API hosting design.
+- Supabase Free can be used to evaluate the two hosted projects, but inactivity
+  pauses and lack of included database backups make it unsuitable as the
+  assumed long-term Production plan. Select a production plan before launch.
+- Supabase Branching and per-pull-request preview projects are optional and
+  are not part of this initial workflow.
+
 ## Repository layout
 
 - The Angular project is located in `source/vooka-ui`, including its Angular
