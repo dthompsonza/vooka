@@ -30,42 +30,39 @@ contains only the concise workflow rule and a reference here.
 - **Tagline:** “find stuff around you...”
 - **Purpose:** A web app for finding things around the user’s location. The
   About page should explain that the app uses GPS to find nearby things.
-- **Initial scope:** A home page showing a small grid of sample classified-ad
-  categories and an About page. Login/signup is a mock link only; no real
-  authentication or location implementation has been requested.
-- **Sample content:** Show 10 random-looking classified items. Category examples
-  include Plumbing, Handyman, Hairdresser, Nannies Wanted, Missed Connections,
-  and Lost & Found. Use random images. Each image has its category/title
-  overlaid on it.
+- **Initial scope:** A location-based home page that discovers nearby nodes
+  and listings through the backend API, plus an About page. Login/signup is a
+  mock link only; real authentication is outside this scope.
+- **Home page:** Use the device's current location as the initial search
+  location. Let users search for a place by partial name, choose a map
+  location, and adjust the search radius. Show nearby categories, listings,
+  and listing details according to the NodeService flow below.
 
 ## Visual design
 
 - Use HTML5 and Google Material Design, with a purple theme.
 - Make the design responsive and suitable for phones, tablets, laptops, and
   desktop screens.
-- Each listing is an image-led card with its title placed over the image.
+- Each listing is an image-led tile with its display text placed over the
+  image. Tiles have no padding or gaps between them.
 - Select a dark title color for light image backgrounds and a light title color
-  for dark image backgrounds, so the title remains legible. The initial sample
-  content assigns the appropriate contrast style per image, with a matching
-  translucent gradient behind the overlaid title.
-- Use a 4:3 image crop, rounded card corners, subtle elevation, and a centered
-  introductory heading above the listings.
-- Leave space/padding between cards, especially in multi-column layouts.
-- Keep the presentation focused on the image and category title; richer
-  classified-ad details are outside the initial scope.
+  for dark image backgrounds, so overlaid text remains legible.
+- Display categories as full-width colored bars on small screens and within a
+  centered 800px-wide area on larger screens. Each category has a distinct
+  solid background, bold left-aligned name, and right-aligned listing count.
+- Expanding a category inserts its listings underneath the category bar.
+- Keep the presentation focused on listing images and overlaid text; show
+  additional information on a separate listing-detail view.
 
 ## Responsive layout and image constraints
 
-- **Phones:** One item per row. The image/card should occupy about 95% of the
-  device width, with a maximum image width of 400 CSS pixels.
-- **Tablets:** Two items side by side, with padding/gaps between them.
-- **Larger screens (laptops/desktops):** Show up to five items per row (four or
-  five depending on available width), with consistent spacing. The maximum
-  image width is 800 CSS pixels for viewports larger than a cellphone.
-- Preserve the grid behavior at intermediate widths; do not force five columns
-  when the available card width would make the content cramped.
-- Use responsive image sizing so images scale down to fit their cards and do
-  not exceed the specified maximum widths.
+- **Phones:** Show two listing tiles per row.
+- **Tablets:** Show three or four tiles per row, depending on available width.
+- **Larger screens (laptops/desktops):** Show up to six tiles per row.
+- The listing content area is centered and no wider than 800 CSS pixels on any
+  viewport. Tiles have no padding or spacing between them.
+- Preserve a fluid grid at intermediate widths and size images to fill their
+  tiles without overflow. Exact breakpoints are an implementation decision.
 
 ## Navigation and pages
 
@@ -103,30 +100,58 @@ contains only the concise workflow rule and a reference here.
 
 ## Proposed client NodeService design
 
-- The Angular client will have a `NodeService` responsible for retrieving nodes
-  near a supplied GPS point and radius in kilometers, and for retrieving node
-  and listing data from the backend.
+- The Angular client will have a `NodeService` responsible for finding nearby
+  nodes, determining a node's supernode, and retrieving node, listing, and
+  item data from the backend. The home view controls presentation and invokes
+  these operations as the user interacts with the UI.
 - A node has a unique integer `NodeID` and a `NodeLoc` GPS location represented
   in decimal degrees. Other node fields are deferred until specified.
-- The nearby-node lookup returns a list of nodes matching the requested point
-  and radius. All GPS locations specified or used by the client, including
-  search points and node locations, use decimal degrees. The backend route and
+- On the home page, initialize `searchLocation` from the client's current
+  location. If it cannot be determined, show “Unable to determine current
+  location” and do not display listing data.
+- Provide a location textbox and search button for partial place-name searches,
+  plus a map that supports zooming and dropping a pin. A selected search result
+  or dropped pin sets `searchLocation`. The geocoding/map provider is not yet
+  specified. All GPS locations, including search points and node locations,
+  use decimal degrees.
+- The nearby-node lookup takes `searchLocation` and a radius in kilometers.
+  The default radius is 20 km; the user may choose 5–100 km. Return matching
+  nodes sorted from nearest to farthest. The exact backend route and
   request/response shape are not yet defined.
-- Node detail is requested over HTTPS from `/nodes/{NodeID}/`. The response
-  includes node data and available categories with their listing counts.
-- `NodeService` provides general-purpose operations to find nearby nodes, get
-  data for a node, and get listings for a node/category/page. It does not own
-  the UI's navigation, category selection, or request sequence. The active view
-  determines which operations to call and when, so different views can compose
-  these operations for their needs.
+- Node spacing is approximately 10 km. Supernodes are spaced approximately
+  100 km apart; each supernode is custodian of the nodes in its 100 km square
+  area, extending rightward to the next supernode and downward to the next
+  supernode row. `NodeService` determines the supernode for a node. The exact
+  grid origin, projection, edge rules, and ID calculation remain API/design
+  decisions.
+- To find listings, inspect at most the four nearest nodes, in nearest-first
+  order. Request node data from `/nodes/{NodeID}`. A 404 means that node has no
+  listing data; stop at the nearest node with data and use its categories and
+  counts. If all four return 404, request `/supernodes/{SuperNodeID}`. A
+  supernode with data returns the IDs of nodes in its area that have data; a
+  404 means the area has no listings. Use populated IDs to identify relevant
+  nodes within the selected search radius and continue from the nearest
+  candidate. Do not treat network or server errors as an empty result.
+- When no listings are found, show “No listings in your area” and a “Create
+  Listing” button with the supporting message “Be the first to create a
+  listing here”. The listing-creation flow is not yet specified.
+- Render the selected node's categories as distinct solid-color bars with a
+  bold, left-aligned category name and a right-aligned listing count. Each bar
+  spans the screen on small devices and is centered/pinned to a maximum width
+  of 800px on larger screens. Expanding a category requests
+  `/nodes/{NodeID}/{category-name}/0`; category names in URLs are URL-safe.
+- Show category listings in a zero-gap image grid: two items per row on phones,
+  three or four on tablets, and up to six on desktops. The content area is no
+  wider than 800px. Overlay each item's display text on its image. Selecting an
+  item requests `/items/{ItemID}` and opens a detail view with additional item
+  information; the detail fields are not yet specified.
 - Listings are requested over HTTPS using
   `/nodes/{NodeID}/{category}/{page}`. Page `0` is the first page. The caller
-  supplies the category and page; `NodeService` does not choose categories or
-  automatically fetch listings based on node details.
-- Each listing includes a thumbnail image and tagline text to overlay on the
-  image. Other listing fields and presentation details are deferred.
-- The backend base URL, nearby-node route, category identifier/URL format, and
-  exact response schemas remain open API-contract decisions.
+  supplies the category and page. Each listing includes an image and display
+  text to overlay on it. The item detail route is `/items/{ItemID}`.
+- Node, supernode, category, listing, and item response schemas, pagination
+  behavior beyond the first page, and the backend base URL remain open
+  API-contract decisions.
 
 ## Backend database decision
 
@@ -213,33 +238,17 @@ contains only the concise workflow rule and a reference here.
 
 ## Initial implementation details
 
-- Responsive grid breakpoints: one column below 600px, two columns from 600px,
-  four columns from 960px, and five columns from 1280px. The grid must remain
-  fluid and avoid overflow between breakpoints.
-- On phones, use a centered card/image capped at 400px and approximately 95vw.
-  At wider viewports, cards/images may scale up but images must be capped at
-  800px.
-- Use responsive image sources: 400px-wide images for phone viewports and
-  800px-wide images for wider viewports. Images are externally hosted on
-  Unsplash; no API key or user data is sent.
-- Use a finite, hard-coded array of 10 sample classifieds with image URL,
-  category title, and an explicit light/dark text-contrast choice per image.
-- Sample categories and image subjects, in display order: Plumbing
-  (`photo-1581578731548-c64695cc6952`, dark title), Handyman
-  (`photo-1504307651254-35680f356dfd`, light title), Hairdresser
-  (`photo-1522335789203-aabd1fc54bc9`, light title), Nannies Wanted
-  (`photo-1503454537195-1dcabb73ffb9`, dark title), Missed Connections
-  (`photo-1517841905240-472988babdf9`, dark title), Lost & Found
-  (`photo-1553062407-98eeb64c6a62`, light title), Furniture
-  (`photo-1555041469-a586c61ea9bc`, dark title), Pet Sitting
-  (`photo-1543466835-00a7907e9de1`, dark title), Gardening
-  (`photo-1416879595882-3373a0480b5b`, light title), and Electronics
-  (`photo-1518770660439-4636190af475`, light title). Append Unsplash image
-  parameters for automatic format, crop-to-fill, width (400 or 800), and
-  quality.
-- Keep login/signup non-functional and do not request GPS permission. The About
-  copy must explain the intended GPS-based nearby discovery while making clear
-  that GPS is not yet active in this initial mockup.
+- Use browser geolocation to initialize the home page location and request
+  permission when needed. Do not show listing data unless a location has been
+  resolved. Searching for a place or dropping a map pin updates the location
+  and refreshes the nearby-node lookup.
+- Use a 20 km default search radius with user-selectable values from 5 km to
+  100 km.
+- The location map/search, category list, listing grid, and item-detail view
+  use the backend contracts described in the NodeService design. Provider
+  choices and exact grid breakpoints remain open.
+- Keep login/signup non-functional. The About copy should explain VOOKA's
+  location-based nearby discovery.
 - Use Angular Material toolbar/menu/button components for the responsive
   header/navigation and listing presentation.
 - The small-screen header uses an icon-only menu trigger; the larger-screen
@@ -251,6 +260,6 @@ contains only the concise workflow rule and a reference here.
 
 ## Future scope requiring separate approval
 
-- Production GPS behavior and location permissions.
-- Real authentication, data sources, user-created listings, and listing details.
+- Real authentication and the listing-creation flow behind “Create Listing”.
+- Production map/geocoding provider and deployment details.
 - Any design or behavior not included in the initial implementation above.
