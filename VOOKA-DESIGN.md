@@ -27,61 +27,101 @@ contains only the concise workflow rule and a reference here.
 ## Product overview
 
 - **Name:** VOOKA
-- **Tagline:** “find stuff around you...”
-- **Purpose:** A web app for finding things around the user’s location. The
-  About page should explain that the app uses GPS to find nearby things.
+- **Tagline:** “Replenish your self”
+- **Purpose:** A location-based website for discovering massage-provider
+  profiles. The About page should explain that VOOKA helps users find nearby
+  massage profiles.
 - **Initial scope:** A location-based home page that discovers nearby nodes
-  and listings through the backend API, plus an About page. Login/signup is a
-  mock link only; real authentication is outside this scope.
+  and massage profiles through the backend API, plus account/profile
+  management, reviews, manual browsing by South African location, an About
+  page, and required legal/privacy pages.
 - **Home page:** Use the device's current location as the initial search
   location. Let users search for a place by partial name, choose a map
-  location, and adjust the search radius. Show nearby categories, listings,
-  and listing details according to the NodeService flow below.
+  location, and adjust the search radius. Also provide a manual Browse path
+  that works without browser location. Show available massage categories,
+  profile tiles, and profile details according to the NodeService flow below.
 
 ## Visual design
 
-- Use HTML5 and Google Material Design, with a purple theme.
-- Make the design responsive and suitable for phones, tablets, laptops, and
-  desktop screens.
-- Each listing is an image-led tile with its display text placed over the
-  image. Tiles have no padding or gaps between them.
-- Select a dark title color for light image backgrounds and a light title color
-  for dark image backgrounds, so overlaid text remains legible.
+- Use HTML5 and Google Material Design with a pastel pink and blue palette.
+  Exact colors and theme roles are open for visual review; propose
+  mobile-first design directions before choosing final color tokens.
+- Design mobile-first, then enhance the layout for tablets and desktop.
+  Maintain accessible contrast, readable type, and touch-friendly controls.
+- Each profile is an image-led tile with its tagline overlaid on the image.
+  Tiles have no borders, padding, or gaps between them.
+- Keep each tagline within its image tile's bounding box; wrap or clamp text as
+  needed. Maintain legibility over both light and dark image backgrounds.
 - Display categories as full-width colored bars on small screens and within a
   centered 800px-wide area on larger screens. Each category has a distinct
-  solid background, bold left-aligned name, and right-aligned listing count.
-- Expanding a category inserts its listings underneath the category bar.
-- Keep the presentation focused on listing images and overlaid text; show
-  additional information on a separate listing-detail view.
+  solid background, bold left-aligned category name, and right-aligned profile
+  count.
+- Expanding a category inserts its profiles directly beneath that category
+  bar, before the next category bar. Multiple categories may remain expanded.
+- Keep the presentation focused on profile images and overlaid taglines; show
+  additional information on a separate profile-detail view.
 
 ## Responsive layout and image constraints
 
-- **Phones:** Show two listing tiles per row.
+- **Phones:** Show two profile tiles per row.
 - **Tablets:** Show three or four tiles per row, depending on available width.
-- **Larger screens (laptops/desktops):** Show up to six tiles per row.
-- The listing content area is centered and no wider than 800 CSS pixels on any
+- **Larger screens (laptops/desktops):** Show about five tiles per row.
+- The profile content area is centered and no wider than 800 CSS pixels on any
   viewport. Tiles have no padding or spacing between them.
 - Preserve a fluid grid at intermediate widths and size images to fill their
-  tiles without overflow. Exact breakpoints are an implementation decision.
+  tiles without overflow. Taglines must not overflow their tiles. Exact
+  breakpoints are an implementation decision.
 
 ## Navigation and pages
 
-- Provide a home/listing page and an About page.
+- Provide a home/profile-discovery page, About page, sign-up/sign-in flow,
+  account management, profile management, Terms of Use, and a POPIA privacy
+  notice. Provide a Browse page that is available regardless of location
+  permission.
 - Show VOOKA and its tagline in the app header/branding.
-- Include a mock Login/Signup link; it does not need to authenticate or submit
-  data.
+- Offer Google sign-up/sign-in. An authenticated account can manage one or more
+  provider profiles; each profile is owned by one account, and profiles do not
+  have separate login credentials. One login per account is in the initial
+  scope.
+- Account owners can create, edit, publish, pause, and delete their profiles.
+  Require the owner’s informed consent before publishing a profile or its
+  personal information.
+- Provide a signed-in owner dashboard for maintaining their account and
+  profiles. Show the account status as one of `Inactive`, `Active`,
+  `Suspended`, `Locked`, or `Closed`. Status definitions, transitions, and
+  administrative actions remain open; platform-staff admin tools are not in
+  the initial scope.
+- Manual browsing is available as a navigation option and as the fallback
+  when browser location is unavailable or denied. The hierarchy is
+  `Province → City/Town/Place → Area/Suburb → Profiles`. Manual browsing uses
+  separate backend routes and does not use NodeService. Detailed Browse
+  interactions, route contracts, data hierarchy, filtering, and pagination
+  are deferred for later design.
+- Configure Google Analytics 4 for site measurement. Do not send personally
+  identifying information, account data, profile details, or precise location
+  in analytics events. The consent behavior and final event plan require
+  privacy/legal review before enabling tracking for users.
+- Include public reviews in the planned first release. Review eligibility,
+  identity display, editing/deletion, moderation, and responses remain open
+  design decisions.
 - On smaller screens, use a burger menu for navigation.
 - On larger viewports, show a fully named “Menu” control rather than only the
   burger icon.
-- The About page should explain that VOOKA helps users find things around them
-  using GPS. Do not imply that actual GPS access is implemented unless it is
-  added and approved later.
-- Home intro: “Find something around you” with the supporting line “Explore
-  services, opportunities, and finds close to home.”
-- About copy: VOOKA is designed to help people discover local services,
-  opportunities, and useful finds nearby; GPS can show things around their
-  location. Explicitly note that the preview uses sample listings and does not
-  access device location yet.
+- Provide links to the Terms of Use and privacy notice from the site footer
+  and account/profile consent flows.
+- The About page should explain that VOOKA helps users discover nearby massage
+  profiles through location-based search. Do not imply that actual GPS access
+  is implemented unless it is available in the running product.
+- Home intro: “Find a massage profile near you” with supporting copy focused on
+  discovering massage providers nearby.
+- About copy: VOOKA helps people discover massage profiles near their chosen
+  location. If the running preview still uses sample data or does not access
+  device location, state that clearly.
+- The site must provide Terms of Use and a POPIA-focused privacy notice and
+  consent flow. Legal wording and the final compliance approach require review
+  by qualified South African counsel before public launch.
+- The initial launch market is South Africa. Users and provider-profile owners
+  must be 18 or older. The age-assurance method is not yet decided.
 
 ## Technical direction
 
@@ -89,26 +129,29 @@ contains only the concise workflow rule and a reference here.
 - Use Angular 22.2.4, the latest stable release available when implementation
   begins.
 - Use HTML5.
-- Use Angular Material 22.2.6 (Google Material Design implementation) and its
-  Deep Purple/Amber theme.
-- Use Angular standalone components, Angular Router for the Home and About
-  pages, and SCSS.
-- Use Roboto typography, Deep Purple `#512da8` header theming, and a light
-  lavender-tinted page background.
+- Use Angular Material 22.2.6 (Google Material Design implementation) with a
+  custom pastel pink/blue theme. The exact palette and contrast-checked tokens
+  are pending the visual review.
+- Use Angular standalone components, Angular Router for the Home, Browse,
+  About,
+  sign-in, account, profile-management, legal, review, and profile-detail
+  views, and SCSS.
+- Use Roboto typography; finalize header, background, and accent colors during
+  the mobile-first visual review.
 - Keep the initial implementation simple and easy to extend with additional
   features later.
 
 ## Proposed client NodeService design
 
 - The Angular client will have a `NodeService` responsible for finding nearby
-  nodes, determining a node's supernode, and retrieving node, listing, and
-  item data from the backend. The home view controls presentation and invokes
-  these operations as the user interacts with the UI.
+  nodes, determining a node's supernode, and retrieving node, listing/profile,
+  and item data from the backend. The home view controls presentation and
+  invokes these operations as the user interacts with the UI.
 - A node has a unique integer `NodeID` and a `NodeLoc` GPS location represented
   in decimal degrees. Other node fields are deferred until specified.
 - On the home page, initialize `searchLocation` from the client's current
   location. If it cannot be determined, show “Unable to determine current
-  location” and do not display listing data.
+  location” and offer Browse; do not request geolocation-based profile data.
 - Provide a location textbox and search button for partial place-name searches,
   plus a map that supports zooming and dropping a pin. A selected search result
   or dropped pin sets `searchLocation`. The geocoding/map provider is not yet
@@ -124,104 +167,224 @@ contains only the concise workflow rule and a reference here.
   supernode row. `NodeService` determines the supernode for a node. The exact
   grid origin, projection, edge rules, and ID calculation remain API/design
   decisions.
-- To find listings, inspect at most the four nearest nodes, in nearest-first
+- To find profiles, inspect at most the four nearest nodes, in nearest-first
   order. Request node data from `/nodes/{NodeID}`. A 404 means that node has no
-  listing data; stop at the nearest node with data and use its categories and
-  counts. If all four return 404, request `/supernodes/{SuperNodeID}`. A
-  supernode with data returns the IDs of nodes in its area that have data; a
-  404 means the area has no listings. Use populated IDs to identify relevant
-  nodes within the selected search radius and continue from the nearest
-  candidate. Do not treat network or server errors as an empty result.
-- When no listings are found, show “No listings in your area” and a “Create
-  Listing” button with the supporting message “Be the first to create a
-  listing here”. The listing-creation flow is not yet specified.
-- Render the selected node's categories as distinct solid-color bars with a
-  bold, left-aligned category name and a right-aligned listing count. Each bar
-  spans the screen on small devices and is centered/pinned to a maximum width
-  of 800px on larger screens. Expanding a category requests
-  `/nodes/{NodeID}/{category-name}/0`; category names in URLs are URL-safe.
-- Show category listings in a zero-gap image grid: two items per row on phones,
-  three or four on tablets, and up to six on desktops. The content area is no
-  wider than 800px. Overlay each item's display text on its image. Selecting an
-  item requests `/items/{ItemID}` and opens a detail view with additional item
-  information; the detail fields are not yet specified.
-- Listings are requested over HTTPS using
-  `/nodes/{NodeID}/{category}/{page}`. Page `0` is the first page. The caller
-  supplies the category and page. Each listing includes an image and display
-  text to overlay on it. The item detail route is `/items/{ItemID}`.
-- Node, supernode, category, listing, and item response schemas, pagination
+  profile data; continue to the next nearest node. Use the nearest node with
+  data and its available categories and profile counts. If all four return
+  404, request `/supernodes/{SuperNodeID}`. A supernode with data returns the
+  IDs of nodes in its area that have data; a 404 means the area has no
+  profiles. Use populated IDs to identify relevant nodes within the selected
+  search radius and continue from the nearest candidate. Do not treat network
+  or server errors as an empty result.
+- Manual Browse is separate from NodeService. It uses dedicated backend routes
+  to navigate South African locations by Province, City/Town/Place, and
+  Area/Suburb, then retrieve profiles for the selected area without GPS or a
+  radius search. Exact hierarchy records, routes, response shape, category
+  filtering, and pagination will be designed separately.
+- Each node response includes no more than four available categories, and
+  includes only categories with more than zero profiles. The category labels
+  and URL slugs are:
+  - `Massage` — `massage`
+  - `Adult Massage` — `adult-massage`
+  - `Healing/Spiritual` — `healing-spiritual`
+  - `Sports` — `sports`
+- When no profiles are found, show a concise “No profiles in your area”
+  message. Do not show a profile/listing creation button.
+- Render the selected node's available categories as distinct solid-color bars
+  with a bold, left-aligned category name and a right-aligned profile count.
+  Each bar spans the screen on small devices and is centered/pinned to a
+  maximum width of 800px on larger screens. Selecting a category expands its
+  profile grid directly below its bar and requests
+  `/nodes/{NodeID}/{category-slug}/0`. Multiple category grids may be expanded
+  at once.
+- Show profiles in a zero-gap, borderless image grid: two profiles per row on
+  phones, three or four on tablets, and about five on desktop-sized viewports.
+  The content area is no wider than 800px. Each profile includes a picture and
+  tagline; overlay the tagline on the picture and constrain it to the picture
+  tile's bounds.
+- Profiles are requested over HTTPS using
+  `/nodes/{NodeID}/{category-slug}/{page}`. Page `0` is the first page. The
+  caller supplies the category slug and page. Each profile includes an image,
+  tagline, and identifier. Selecting a profile requests `/items/{ItemID}` and
+  opens its detail view. The detail fields and presentation are deferred.
+- Node, supernode, category, listing/profile, and item response schemas, pagination
   behavior beyond the first page, and the backend base URL remain open
   API-contract decisions.
 
 ## Backend database decision
 
 - Use Supabase Database, a managed PostgreSQL database, as the backend store
-  for node and listing data.
+  for node, profile, account, and review data.
 - Enable PostGIS for indexed geographic queries such as finding nodes within a
   radius. All application GPS locations use decimal degrees.
-- The database is accessed by the backend HTTPS API; the client uses the API
-  rather than connecting directly to the database.
-- Start with Supabase's Free plan for evaluation. Free-tier inactivity pauses
-  and production pricing/hosting remain deployment considerations; the final
-  production plan is not yet decided.
-- The initial table count and exact schema remain open until node categories
-  and listing data are specified.
+- Use Supabase Auth with Google as the only initial sign-in provider. Use
+  `auth.users.id` as the stable application `accountId`. Use Postgres Row Level
+  Security (RLS) to ensure accounts can only manage their own account and
+  profiles.
+- Run the NodeService-compatible HTTPS API as a Cloudflare Worker. The Worker
+  maps the existing node/profile routes to Supabase's HTTPS APIs and database
+  functions. Forward a signed-in user's access token so Supabase RLS remains
+  authoritative; never expose or send a Supabase service-role key to the
+  browser. Keep any privileged credentials in environment-specific Worker
+  secrets.
+- Host the Angular static application on Cloudflare Pages. Run local Angular
+  development against the shared hosted Dev environment; a separate local
+  Supabase stack is not part of the initial workflow.
+- Store profile image objects in Cloudflare R2 and their metadata/ownership in
+  Supabase. Use separate Dev and Production buckets. Keep unpublished uploads
+  private and expose profile images only when their owning account publishes
+  the profile with consent. Optimize images before upload; Supabase
+  transformations require a paid plan, so do not depend on them for the
+  free-tier design.
+- Start both hosted Supabase projects and Cloudflare services on their Free
+  plans, using free allowances wherever practical and accepting documented
+  limits for the initial launch. Pricing/limits below were checked against
+  official provider pages on 2026-11-09 and must be rechecked before launch:
+  - Supabase Free allows two active projects, 500 MB database per project,
+    5 GB egress, and 1 GB file storage. Projects can pause after a week of
+    inactivity, and automatic backups are not included.
+  - Cloudflare Workers Free includes 100,000 requests per day and 10 ms CPU
+    time per invocation. Cached Worker requests still count toward the request
+    allowance.
+  - Cloudflare Pages Free allows 500 builds per month, one concurrent build,
+    and 20-minute build timeouts.
+  - Cloudflare R2 Standard Free includes 10 GB-month storage, one million
+    Class A operations, ten million Class B operations per month, and no
+    egress charge.
+- Official plan references: [Supabase pricing](https://supabase.com/pricing),
+    [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/),
+    [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/),
+    and [Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/).
+  - These allowances are shared according to each provider's account-level
+    limits. A custom domain, map/geocoding provider, or email service may add
+    costs and is not included in the estimates.
+- Free-tier inactivity pauses and lack of managed backups are accepted risks
+  for the initial environment choice, not availability guarantees. Define a
+  secure backup and restore procedure and test it before handling real user
+  data. Reassess the Supabase production plan if the pause, recovery, storage,
+  or quota limits are unacceptable.
+- Keep the exact table design open until node, profile, review, and privacy
+  fields are specified.
+
+## Account and profile model
+
+- An account represents a sole provider or a massage business. One account
+  may own one or more provider profiles; each profile belongs to exactly one
+  account. A profile is a public presence, not a login identity.
+- Use the Supabase Auth user UUID as the stable application `accountId`.
+  Never use email as the account key. One login per account is in the initial
+  scope; shared staff access is deferred.
+- An authenticated account can create, edit, publish, pause, and delete its
+  profiles. Enforce ownership in the backend/database with RLS; hiding controls
+  in the client is not sufficient authorization.
+- Show the signed-in account's status as `Inactive`, `Active`, `Suspended`,
+  `Locked`, or `Closed`. The status source of truth, definitions, transitions,
+  user-facing effects, and authorized status changes remain open decisions.
+  The initial admin UI is the owner's account/profile dashboard; platform
+  staff administration is deferred.
+- Require account/profile owners and site users to be at least 18. The launch
+  market is South Africa. The age-assurance method, and any additional age
+  controls for the Adult Massage category, remain to be decided before launch.
+- Profile detail fields and which details are public remain deferred. Require
+  explicit owner consent before publishing a profile, photo, or personal
+  information; allow an owner to pause or remove a profile and initiate
+  account/profile deletion.
+- Reviews are planned for the first release. Who may review, whether reviews
+  require a verified service interaction, identity display, owner responses,
+  edits/deletion, and moderation/reporting rules must be decided before review
+  functionality is implemented.
 
 ## HTTP caching decision
 
-- Use Cloudflare edge caching for cacheable, public API `GET` responses, with a
-  30-minute shared cache lifetime.
+- Use Cloudflare Worker caching for cacheable, public API `GET` responses,
+  with a 30-minute shared cache lifetime.
 - Do not place authenticated or user-specific responses in a shared cache.
-- Node detail and node/category/page listing requests can be keyed by their
+- Node detail and node/category/page profile requests can be keyed by their
   request URLs. Nearby-node requests only share entries when their location
   and radius inputs match; any location bucketing strategy remains undecided.
-- Choose the specific Cloudflare cache configuration based on the eventual
-  API hosting setup. If the API is implemented as a Cloudflare Worker, use
-  Workers Cache.
+- Cache only data intended for public display, and account for the 30-minute
+  delay when a provider pauses or removes a profile. Public image caching must
+  not make unpublished profile photos publicly accessible.
 
 ## Authentication decision
 
-- Use Supabase Auth for client sign-in, starting with Google as the enabled
-  identity provider. Other Supabase-supported identity providers may be added
-  later without changing the general account model.
-- Assign each application account a stable internal UUID `accountId`. Store
-  the authentication provider and provider subject/user ID as the external
-  identity mapping for that account.
+- Use Supabase Auth for Google sign-up/sign-in. Other identity providers are
+  deferred.
+- A login represents one application account. An account may manage multiple
+  profiles; separate staff logins for a shared business account are deferred.
 - Treat email address and optional phone number as profile/contact fields, not
   as account identifiers. Do not rely on email alone to link identities.
-- The backend validates Supabase-issued authentication tokens when handling
-  authenticated API requests. Public node/listing responses remain distinct
-  from user-specific authenticated data.
-- Supabase Free is the initial evaluation tier; production tier selection and
-  any future identity-provider migration plan remain open.
+- Validate Supabase-issued tokens for authenticated requests. Apply database
+  RLS to account/profile operations. Keep public node/profile data distinct
+  from user-specific account data.
+
+## Privacy, consent, and legal requirements
+
+- Launch in South Africa and design for review against the Protection of
+  Personal Information Act (POPIA). Provide Terms of Use, a privacy notice,
+  and clear consent before collecting optional location data or publishing a
+  provider's profile/photo. Record the applicable notice/consent version and
+  time for profile publication. Refer to the
+  [official POPIA Act page](https://www.gov.za/documents/protection-personal-information-act).
+- Collect only information needed for the stated service. Document purposes,
+  retention, correction/access/deletion request handling, profile/account
+  deletion, security safeguards, and the contact/complaint process. Do not
+  treat consent as a substitute for assessing all lawful processing
+  requirements.
+- Before launch, obtain qualified South African legal review of the Terms of
+  Use, privacy notice, consent language, age policy, review rules, and the
+  platform's POPIA responsibilities. Confirm any Information Officer,
+  operator-contract, incident/breach, and cross-border transfer obligations
+  with counsel/the Information Regulator.
+- Evaluate data residency and international transfers for Supabase, Cloudflare
+  Workers/Pages/R2, Google sign-in and Google Analytics 4, and any
+  map/geocoding provider before selecting production settings. Exact location
+  precision, collection, retention, and whether it is persisted remain open
+  decisions.
+- Google Analytics 4 is the only planned site analytics product. Do not send
+  personal/account/profile information or precise location in analytics
+  events. Define the consent mode, event plan, and Dev-versus-Production
+  measurement configuration with privacy/legal review before enabling it for
+  users. Do not add advertising or other analytics products to the initial
+  scope.
 
 ## Backend environments and deployment
 
-- Maintain two hosted environments: a shared Supabase Dev project and a
-  separate Supabase Production project. Local application development uses the
-  shared Dev project by default; a separate local Supabase stack is not
-  required for the initial workflow.
-- Keep backend service changes in source control. Use Supabase SQL migrations
-  for database schema and policy changes, `supabase/config.toml` for supported
-  project configuration, and versioned Edge Function code if Edge Functions
-  are used. Keep development seed data separate from production data.
-- Validate backend migrations and changes before deployment. A GitHub Actions
-  pipeline deploys approved changes to Dev first, then promotes the same
-  reviewed commit to Production after Dev validation and a manual approval
-  gate.
-- Maintain separate project references and secrets for Dev and Production.
-  Keep credentials out of source control. Once migrations are established,
-  make hosted database schema changes through versioned migrations rather
-  than direct dashboard edits.
-- If Cloudflare Workers or zone-level cache rules are used, keep their
-  deployable code/configuration in source control and deploy them through the
-  GitHub pipeline. The exact Cloudflare deployment mechanism depends on the
-  API hosting design.
-- Supabase Free can be used to evaluate the two hosted projects, but inactivity
-  pauses and lack of included database backups make it unsuitable as the
-  assumed long-term Production plan. Select a production plan before launch.
-- Supabase Branching and per-pull-request preview projects are optional and
-  are not part of this initial workflow.
+- Maintain a shared hosted Supabase Dev project and a separate Supabase
+  Production project. Local application development uses Dev; no local
+  Supabase stack is required initially. Keep Dev and Production data, OAuth
+  callback configuration, Cloudflare Worker settings, and R2 buckets
+  separate.
+- Keep deployable database migrations, Worker/API code, Cloudflare Pages
+  configuration, and GitHub Actions workflows in source control. Use
+  versioned Supabase SQL migrations for schema, RLS policies, and database
+  functions. Keep Dev seed data separate from Production.
+- The GitHub Actions pipeline validates pull requests (including application
+  checks and migration validation), deploys an approved merge to Dev, and
+  runs Dev smoke checks. Promote the same reviewed commit to Production only
+  after a manual GitHub Environment approval. Apply migrations before the
+  corresponding application/API deployment.
+- Build and deploy the Angular app to separate Cloudflare Pages Dev and
+  Production targets; deploy separate Cloudflare Workers and configure
+  environment-specific Supabase/R2 bindings. Use runtime environment
+  configuration so the tested artifact/commit can be promoted without
+  embedding production credentials in the client build.
+- Configure Google Analytics 4 without collecting or forwarding personal
+  information. Keep Dev traffic out of Production reporting by using
+  environment-specific measurement configuration or an equivalent filter;
+  finalize this alongside the consent design.
+- Use Supabase CLI for migrations and Wrangler for Cloudflare deployment from
+  the workflow. Store separate project references, OAuth settings, and
+  secrets in GitHub Environments/Cloudflare secrets; never commit credentials.
+  Once migrations are established, make hosted schema changes through
+  reviewed, versioned migrations rather than dashboard edits.
+- Before launch, define and test encrypted database backup/restore, error
+  monitoring, incident response, and quota alerts. The Free plan does not
+  provide managed database backups, and Cloudflare/Supabase free allowances
+  can be exhausted or paused; document the operational response and upgrade
+  triggers.
+- Do not create per-pull-request Supabase projects initially; local preview
+  builds and Dev are sufficient for the first workflow.
 
 ## Repository layout
 
@@ -239,27 +402,67 @@ contains only the concise workflow rule and a reference here.
 ## Initial implementation details
 
 - Use browser geolocation to initialize the home page location and request
-  permission when needed. Do not show listing data unless a location has been
-  resolved. Searching for a place or dropping a map pin updates the location
-  and refreshes the nearby-node lookup.
+  permission when needed. Do not show geolocation-based NodeService profiles
+  unless a location has been resolved. If location is unavailable or denied,
+  provide the GPS-independent Browse option; users may also choose Browse
+  voluntarily. Searching for a place or dropping a map pin updates the
+  location and refreshes the nearby-node lookup.
 - Use a 20 km default search radius with user-selectable values from 5 km to
   100 km.
-- The location map/search, category list, listing grid, and item-detail view
-  use the backend contracts described in the NodeService design. Provider
-  choices and exact grid breakpoints remain open.
-- Keep login/signup non-functional. The About copy should explain VOOKA's
-  location-based nearby discovery.
-- Use Angular Material toolbar/menu/button components for the responsive
-  header/navigation and listing presentation.
+- The location map/search, category list, profile grid, and profile-detail view
+  use the backend contracts described in the NodeService design. Manual Browse
+  uses separate backend routes and remains a distinct, GPS-independent flow;
+  its detailed experience and API contracts remain open.
+- The About copy should explain VOOKA's location-based massage-profile
+  discovery.
+- Use Angular Material toolbar/menu/button components for the responsive,
+  mobile-first header/navigation and profile presentation.
 - The small-screen header uses an icon-only menu trigger; the larger-screen
-  header uses a button explicitly labeled “Menu”. Both open Home and About
-  navigation choices. Login/Signup is a non-navigating mock link.
+  header uses a button explicitly labeled “Menu”. Both open Home, Browse,
+  About, account, and legal navigation choices. Signed-out users can sign
+  up/sign in with Google; signed-in users can reach their account/profile
+  dashboard.
+- Implement Google sign-up/sign-in and account/profile management. Accounts
+  can create, edit, publish, pause, and delete owned profiles; publication
+  requires explicit consent. Reviews are planned for launch, with detailed
+  eligibility and moderation rules still open.
+- Show the logged-in account's current status (`Inactive`, `Active`,
+  `Suspended`, `Locked`, or `Closed`) in the owner dashboard. Status meanings
+  and status-management workflows remain deferred.
+- Provide manual Browse as a GPS-independent option and location-permission
+  fallback. It uses dedicated backend routes, not NodeService; the detailed
+  Browse experience is deferred.
+- Configure Google Analytics 4 only after the privacy notice and consent
+  behavior have been reviewed. Do not include personal/account/profile data or
+  precise location in events; keep Dev measurement separate from Production.
+- Include Terms of Use and a POPIA privacy notice and consent flow. Use
+  placeholder legal copy only during development; have qualified South
+  African counsel review and approve user-facing legal text and compliance
+  practices before public launch.
 - Keep the Angular project files together under `source/vooka-ui`. Provide
   standard `npm start`, `npm run build`, and `npm test` commands through that
   project's Angular CLI package scripts.
 
+## Open design work before implementation
+
+- Review proposed mobile-first pastel pink/blue visual directions and settle
+  exact colors, contrast, and design tokens.
+- Design the Browse screens, Province → City/Town/Place → Area/Suburb
+  navigation, its separate backend route/data contracts, and profile
+  filtering/order/pagination.
+- Design the owner dashboard and account-status presentation; define the
+  meanings, transitions, effects, and authorized changes for each status.
+- Decide profile-detail fields and public/private contact information, age
+  assurance, review eligibility and moderation, and profile reporting/takedown.
+- Decide the map/geocoding provider and costs, location precision/retention,
+  and Google Analytics 4 events, consent behavior, and environment setup.
+- Complete South African legal review of Terms/Privacy/consent and POPIA
+  responsibilities. Define backup/recovery, monitoring, quota alerts, and
+  support/incident response before production launch.
+
 ## Future scope requiring separate approval
 
-- Real authentication and the listing-creation flow behind “Create Listing”.
-- Production map/geocoding provider and deployment details.
+- Shared multi-user access to a business account, additional sign-in
+  providers, bookings, payments, messaging, platform-staff admin tools, and
+  analytics products beyond Google Analytics 4.
 - Any design or behavior not included in the initial implementation above.
