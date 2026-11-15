@@ -113,6 +113,21 @@ contains only the concise workflow rule and a reference here.
 | Legs | `L` | `line-legs` | `legs` | `text-legs` |
 | Feet | `E` | `line-feet` | `feet` | `text-feet` |
 
+## Profile operating hours and absences
+
+- Each profile has a recurring weekly operating-hours schedule. Configure it
+  by day of the week, with each day divided into 30-minute intervals. The
+  profile owner can set each interval to `On` (green) or `Off` (gray).
+- A profile owner can add an absence with a start date and time and an end
+  date and time. During an absence, any weekly operating-hour intervals that
+  fall within the absence are treated as `Off`; the absence overrides the
+  regular weekly schedule for that period.
+- The default weekly schedule for a new profile, the timezone used to
+  interpret schedule and absence times, and the handling of absence boundaries
+  that do not align with 30-minute intervals remain to be decided.
+- Whether an absence is scoped to an individual profile or can be configured
+  as an account-level default is not specified.
+
 ## Navigation and pages
 
 - Provide a home/profile-discovery page, About page, sign-up/sign-in flow,
@@ -330,6 +345,12 @@ contains only the concise workflow rule and a reference here.
   explicit owner consent before publishing a profile, photo, or personal
   information; allow an owner to pause or remove a profile and initiate
   account/profile deletion.
+- Include a `Defaults` section in the account area of the owner admin panel.
+  The account can configure a default Massage Body state and default weekly
+  operating hours. Each profile can independently use the account default or
+  provide its own Massage Body state and/or operating-hours schedule. A
+  profile using an account default inherits the account's current value;
+  profile-specific values override the default for that setting.
 - Reviews are planned for the first release. Who may review, whether reviews
   require a verified service interaction, identity display, owner responses,
   edits/deletion, and moderation/reporting rules must be decided before review
@@ -496,6 +517,8 @@ contains only the concise workflow rule and a reference here.
 - Decide profile-detail fields and public/private contact information, age
   assurance, review eligibility and moderation, and profile reporting/takedown.
 - Define validation behavior for malformed `stateString` values.
+- Decide the new-profile operating-hours default, the timezone for schedule and
+  absence times, and how absence boundaries align with 30-minute intervals.
 - Decide the map/geocoding provider and costs, location precision/retention,
   and Google Analytics 4 events, consent behavior, and environment setup.
 - Complete South African legal review of Terms/Privacy/consent and POPIA
