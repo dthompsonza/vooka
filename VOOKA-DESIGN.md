@@ -72,6 +72,47 @@ contains only the concise workflow rule and a reference here.
   tiles without overflow. Taglines must not overflow their tiles. Exact
   breakpoints are an implementation decision.
 
+## Profile massage-area graphic
+
+- Use the T-pose SVG at `source/vooka-ui/public/dummy.svg` to show the
+  massage-area states for an individual profile. Use the same graphic in the
+  public profile detail view and the owner profile-management screen.
+- The artwork is a vertically bisected body showing the subject's left side
+  (the viewer's right) and its labels. Position the graphic flush to the left
+  of the screen or left side of its containing visual element; do not center
+  the body within that element.
+- Each body segment uses one of three states: `Massaged` is green,
+  `NotMassaged` is red, and `Off` is dark gray. For `Off`, hide the segment's
+  connector line and label. Connector/label color treatment for non-Off states
+  follows the supplied SVG.
+- In the owner profile-management screen, provide a dropdown for each body
+  part to select `Off`, `Massaged`, or `NotMassaged`. The body segment is also
+  interactive: activating it cycles through `Off` → `Massaged` →
+  `NotMassaged` → `Off`. Keep each dropdown and the graphic synchronized when
+  either input changes a part's state.
+- The profile's `stateString` encodes all 12 parts using the unique one-letter
+  codes below. A code without a suffix means `Massaged`; a code followed by
+  `-` means `NotMassaged`; a missing code means `Off`. For example,
+  `HFAG-LE-` means Head, Face, Arms are Massaged; Groin and Feet are
+  NotMassaged; and Neck, Shoulders, Hands, Chest, Back, Stomach, and Legs are
+  Off. A new profile starts with an empty `stateString`, meaning all parts are
+  `Off`.
+
+| Name | Code | LineName | SegmentName | LabelName |
+| --- | --- | --- | --- | --- |
+| Head | `H` | `line-head` | `head` | `text-head` |
+| Face | `F` | `line-face` | `face` | `text-face` |
+| Neck | `N` | `line-neck` | `neck` | `text-neck` |
+| Shoulders | `S` | `line-shoulders` | `shoulders` | `text-shoulders` |
+| Hands | `D` | `line-hands` | `hands` | `text-hands` |
+| Arms | `A` | `line-arms` | `arms` | `text-arms` |
+| Chest | `C` | `line-chest` | `chest` | `text-chest` |
+| Back | `B` | `line-back` | `back` | `text-back` |
+| Stomach | `T` | `line-stomach` | `stomach` | `text-stomach` |
+| Groin | `G` | `line-groin` | `groin` | `text-groin` |
+| Legs | `L` | `line-legs` | `legs` | `text-legs` |
+| Feet | `E` | `line-feet` | `feet` | `text-feet` |
+
 ## Navigation and pages
 
 - Provide a home/profile-discovery page, About page, sign-up/sign-in flow,
@@ -454,6 +495,7 @@ contains only the concise workflow rule and a reference here.
   meanings, transitions, effects, and authorized changes for each status.
 - Decide profile-detail fields and public/private contact information, age
   assurance, review eligibility and moderation, and profile reporting/takedown.
+- Define validation behavior for malformed `stateString` values.
 - Decide the map/geocoding provider and costs, location precision/retention,
   and Google Analytics 4 events, consent behavior, and environment setup.
 - Complete South African legal review of Terms/Privacy/consent and POPIA
