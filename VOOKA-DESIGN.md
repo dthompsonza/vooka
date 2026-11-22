@@ -139,6 +139,16 @@ contains only the concise workflow rule and a reference here.
   provider profiles; each profile is owned by one account, and profiles do not
   have separate login credentials. One login per account is in the initial
   scope.
+- Add a `Therapists` menu option for signed-in and anonymous visitors. The
+  destination adapts to authentication and the account's therapist status as
+  specified in Signup, user profiles, and therapist access below. Anonymous
+  visitors see a sign-in prompt explaining therapist registration.
+- Show a signed-in user's separate `Profile` page in the menu. It is the user's
+  application profile, not a public provider profile.
+- Anonymous visitors can browse public content and initiate contact. Favorites
+  and in-system messaging are available only to signed-in users; the
+  contact-initiation interaction uses public phone/email links on provider
+  profiles.
 - Account owners can create, edit, publish, pause, and delete their profiles.
   Require the owner’s informed consent before publishing a profile or its
   personal information.
@@ -357,6 +367,45 @@ contains only the concise workflow rule and a reference here.
   edits/deletion, and moderation/reporting rules must be decided before review
   functionality is implemented.
 
+## Signup, user profiles, and therapist access
+
+- Anyone can create a VOOKA user account using Google sign-in. Anonymous
+  visitors can browse and see public content around them, and can initiate
+  contact; only signed-in users can save favorites or use in-system messaging.
+  Anonymous visitors initiate contact through public phone/email links on
+  provider profiles. Which contact details a provider may publish and the
+  corresponding privacy controls remain to be designed.
+- All signed-in users have a user Profile page, distinct from provider
+  profiles. It lets the user set their display name, gender, race, date of
+  birth, and profile picture. These fields are optional and private unless
+  the user chooses to share them. Define the sharing controls and audience,
+  whether sharing is configured field-by-field or for the whole profile, the
+  curated gender/race options, and how profile pictures are stored/served.
+  Treat these fields, especially date of birth and race, as personal
+  information and define their purpose, access, retention, and deletion in the
+  privacy design before collection.
+- Every account has a backend-managed therapist flag (`therapist`, boolean).
+  An account with `therapist=true` sees the Therapist Dashboard at the
+  Therapists destination. It contains an Account view and a Profiles area
+  where each provider profile has its own view. Billing and Stats are planned
+  dashboard areas, with behavior and scope TBD.
+- An account with `therapist=false` sees a `Register As Therapist` link at the
+  Therapists destination, leading to the therapist registration flow. The flow
+  asks for a Business Name or Personal Name; the backend stores the chosen
+  value as the account's `AccountName`. The backend, not a client-only flag,
+  is authoritative for therapist status and account name. Registration
+  requires manual review by an operator outside the app before the account
+  becomes `therapist=true`; review criteria and the user-facing status flow
+  are TBD. Therapists can edit `AccountName` in the dashboard's Account view.
+- A therapist can add one or more provider profiles under the account. Each
+  has a profile title (provisional field name: `ProfileTitle`) and the
+  profile-specific information defined by the provider-profile design. The
+  exact title field name and the remaining profile fields are open until that
+  design is settled.
+- Favorites and in-system messages require authentication. Message
+  participants must be signed-in users; message eligibility, blocking/report
+  controls, retention, notifications, and moderation are open design work.
+
 ## HTTP caching decision
 
 - Use Cloudflare Worker caching for cacheable, public API `GET` responses,
@@ -375,11 +424,17 @@ contains only the concise workflow rule and a reference here.
   deferred.
 - A login represents one application account. An account may manage multiple
   profiles; separate staff logins for a shared business account are deferred.
+- New accounts start as non-therapist accounts. Therapist registration is
+  reviewed before `therapist=true` is set. Therapist status and `AccountName`
+  are maintained by trusted backend operations; define review authority,
+  status transitions, and authorization rules with the registration flow.
+  Therapists may edit `AccountName` from their Account view.
 - Treat email address and optional phone number as profile/contact fields, not
   as account identifiers. Do not rely on email alone to link identities.
 - Validate Supabase-issued tokens for authenticated requests. Apply database
   RLS to account/profile operations. Keep public node/profile data distinct
-  from user-specific account data.
+  from user-specific account data. Protect favorites, messages, and the
+  signed-in user's Profile data as user-specific data.
 
 ## Privacy, consent, and legal requirements
 
@@ -479,15 +534,33 @@ contains only the concise workflow rule and a reference here.
   use the backend contracts described in the NodeService design. Manual Browse
   uses separate backend routes and remains a distinct, GPS-independent flow;
   its detailed experience and API contracts remain open.
+- Allow anonymous visitors to browse public content and initiate contact, but
+  require Google-authenticated accounts for favorites and in-system
+  messaging. Anonymous contact initiation uses provider profiles' public
+  phone/email links. Add the `Therapists` menu destination for all visitors
+  and `Profile` for signed-in users. The Therapists destination shows the
+  Therapist Dashboard for therapist accounts
+  and `Register As Therapist` for other signed-in accounts; anonymous
+  visitors see a sign-in prompt explaining therapist registration. The
+  registration flow collects a Business Name or Personal Name and persists it
+  as `AccountName` through the backend. An operator manually reviews
+  registrations outside the app before the backend marks the account as a
+  therapist; therapists can edit `AccountName` in the Account view.
+- The Therapist Dashboard includes Account and per-profile views; Billing and
+  Stats are TBD. The user's Profile page is separate from provider profiles
+  and supports optional display name, gender, race, date of birth, and profile
+  picture fields. They are private unless the user opts to share them; sharing
+  controls/audience and gender/race choices remain to be designed. Use
+  `ProfileTitle` provisionally for a provider profile's title field.
 - The About copy should explain VOOKA's location-based massage-profile
   discovery.
 - Use Angular Material toolbar/menu/button components for the responsive,
   mobile-first header/navigation and profile presentation.
 - The small-screen header uses an icon-only menu trigger; the larger-screen
   header uses a button explicitly labeled “Menu”. Both open Home, Browse,
-  About, account, and legal navigation choices. Signed-out users can sign
-  up/sign in with Google; signed-in users can reach their account/profile
-  dashboard.
+  About, Therapists, and legal navigation choices. Signed-in users also see
+  Profile. Signed-out users can sign up/sign in with Google; signed-in users
+  can reach their account/profile dashboard.
 - Implement Google sign-up/sign-in and account/profile management. Accounts
   can create, edit, publish, pause, and delete owned profiles; publication
   requires explicit consent. Reviews are planned for launch, with detailed
@@ -518,7 +591,18 @@ contains only the concise workflow rule and a reference here.
   filtering/order/pagination.
 - Design the owner dashboard and account-status presentation; define the
   meanings, transitions, effects, and authorized changes for each status.
-- Decide profile-detail fields and public/private contact information, age
+- Define manual therapist-registration review criteria, the responsible
+  operator, and the user-facing status flow; decide whether any review
+  tooling is needed despite platform-staff admin tools being out of scope.
+- Define provider profile fields and the Therapist Dashboard's
+  Account/Profiles/Billing/Stats scope.
+- Define the curated gender/race options and whether user Profile sharing is
+  configured field-by-field or for the whole profile. Define sharing
+  controls/audience, profile-picture handling, and privacy/retention rules.
+- Define which provider phone/email details may be public and their privacy
+  controls. Define messaging eligibility, blocking/reporting, retention, and
+  notifications, plus favorite behavior and account-deletion handling.
+- Decide profile-detail fields, age
   assurance, review eligibility and moderation, and profile reporting/takedown.
 - Define validation behavior for malformed `stateString` values.
 - Decide the new-profile operating-hours default, the timezone for schedule and
@@ -532,6 +616,6 @@ contains only the concise workflow rule and a reference here.
 ## Future scope requiring separate approval
 
 - Shared multi-user access to a business account, additional sign-in
-  providers, bookings, payments, messaging, platform-staff admin tools, and
-  analytics products beyond Google Analytics 4.
+  providers, bookings, payments, platform-staff admin tools, and analytics
+  products beyond Google Analytics 4.
 - Any design or behavior not included in the initial implementation above.
