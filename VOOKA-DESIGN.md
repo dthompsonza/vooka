@@ -199,10 +199,11 @@ contains only the concise workflow rule and a reference here.
 
 ## Proposed client NodeService design
 
-- The Angular client will have a `NodeService` responsible for finding nearby
-  nodes, determining a node's supernode, and retrieving node, listing/profile,
-  and item data from the backend. The home view controls presentation and
-  invokes these operations as the user interacts with the UI.
+- The Angular client will have a `NodeService` responsible for determining
+  candidate node IDs from the selected search location using the client-side
+  node-selection algorithm, and retrieving node, listing/profile, and item
+  data from the backend. The home view controls presentation and invokes these
+  operations as the user interacts with the UI.
 - A node has a unique integer `NodeID` and a `NodeLoc` GPS location represented
   in decimal degrees. Other node fields are deferred until specified.
 - On the home page, initialize `searchLocation` from the client's current
@@ -213,25 +214,18 @@ contains only the concise workflow rule and a reference here.
   or dropped pin sets `searchLocation`. The geocoding/map provider is not yet
   specified. All GPS locations, including search points and node locations,
   use decimal degrees.
-- The nearby-node lookup takes `searchLocation` and a radius in kilometers.
-  The default radius is 20 km; the user may choose 5–100 km. Return matching
-  nodes sorted from nearest to farthest. The exact backend route and
-  request/response shape are not yet defined.
-- Node spacing is approximately 10 km. Supernodes are spaced approximately
-  100 km apart; each supernode is custodian of the nodes in its 100 km square
-  area, extending rightward to the next supernode and downward to the next
-  supernode row. `NodeService` determines the supernode for a node. The exact
-  grid origin, projection, edge rules, and ID calculation remain API/design
-  decisions.
-- To find profiles, inspect at most the four nearest nodes, in nearest-first
-  order. Request node data from `/nodes/{NodeID}`. A 404 means that node has no
-  profile data; continue to the next nearest node. Use the nearest node with
-  data and its available categories and profile counts. If all four return
-  404, request `/supernodes/{SuperNodeID}`. A supernode with data returns the
-  IDs of nodes in its area that have data; a 404 means the area has no
-  profiles. Use populated IDs to identify relevant nodes within the selected
-  search radius and continue from the nearest candidate. Do not treat network
-  or server errors as an empty result.
+- The client-side node-selection algorithm uses `searchLocation` to determine
+  which `NodeID` values to request. The default search radius is 20 km; the
+  user may choose 5–100 km. The exact algorithm, grid origin, projection, edge
+  rules, and ID calculation remain open design decisions. The server does not
+  perform nearby-node or other geospatial queries for this flow.
+- Nodes are spaced approximately 10 km apart.
+- To find profiles, the client selects candidate node IDs using its
+  node-selection algorithm and requests `/nodes/{NodeID}` directly. A 404
+  means that node has no profile data; continue to the next candidate. Use the
+  first candidate with data and its available categories and profile counts.
+  The client owns node selection; there is no `/supernodes/{SuperNodeID}`
+  fallback. Do not treat network or server errors as an empty result.
 - Manual Browse is separate from NodeService. It uses dedicated backend routes
   to navigate South African locations by Province, City/Town/Place, and
   Area/Suburb, then retrieve profiles for the selected area without GPS or a
@@ -263,7 +257,7 @@ contains only the concise workflow rule and a reference here.
   caller supplies the category slug and page. Each profile includes an image,
   tagline, and identifier. Selecting a profile requests `/items/{ItemID}` and
   opens its detail view. The detail fields and presentation are deferred.
-- Node, supernode, category, listing/profile, and item response schemas, pagination
+- Node, category, listing/profile, and item response schemas, pagination
   behavior beyond the first page, and the backend base URL remain open
   API-contract decisions.
 
@@ -271,8 +265,15 @@ contains only the concise workflow rule and a reference here.
 
 - Use Supabase Database, a managed PostgreSQL database, as the backend store
   for node, profile, account, and review data.
-- Enable PostGIS for indexed geographic queries such as finding nodes within a
-  radius. All application GPS locations use decimal degrees.
+- Provide a simple `Nodes` table for node records. The client computes node
+  IDs from the selected search location and requests records directly by ID;
+  the server does not need PostGIS or geospatial queries for node discovery.
+  The exact table columns and node API response remain open contract
+  decisions.
+- Populate `Nodes` through a separate application/system, which is outside
+  this implementation's scope. The VOOKA build/deployment pipeline must apply
+  a database migration that creates the table if it does not exist; it does
+  not populate node data.
 - Use Supabase Auth with Google as the only initial sign-in provider. Use
   `auth.users.id` as the stable application `accountId`. Use Postgres Row Level
   Security (RLS) to ensure accounts can only manage their own account and
@@ -420,7 +421,9 @@ contains only the concise workflow rule and a reference here.
 - Keep deployable database migrations, Worker/API code, Cloudflare Pages
   configuration, and GitHub Actions workflows in source control. Use
   versioned Supabase SQL migrations for schema, RLS policies, and database
-  functions. Keep Dev seed data separate from Production.
+  functions, including creation of the `Nodes` table when absent. Keep Dev
+  seed data separate from Production; node data is populated externally and
+  is out of scope.
 - The GitHub Actions pipeline validates pull requests (including application
   checks and migration validation), deploys an approved merge to Dev, and
   runs Dev smoke checks. Promote the same reviewed commit to Production only
@@ -468,7 +471,8 @@ contains only the concise workflow rule and a reference here.
   unless a location has been resolved. If location is unavailable or denied,
   provide the GPS-independent Browse option; users may also choose Browse
   voluntarily. Searching for a place or dropping a map pin updates the
-  location and refreshes the nearby-node lookup.
+  location and reruns the client-side node-selection algorithm before
+  requesting the resulting node IDs.
 - Use a 20 km default search radius with user-selectable values from 5 km to
   100 km.
 - The location map/search, category list, profile grid, and profile-detail view
