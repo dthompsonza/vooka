@@ -22,6 +22,16 @@ This document defines the user experience, visual system, responsive behavior, a
 - Keep the presentation focused on profile images and overlaid taglines; show
   additional information on a separate profile-detail view.
 
+## NearMe and Browse entry behavior
+
+- Launch the discovery flow through a `NearMe` option.
+- Initialize NearMe from the user's current location when available.
+- When location cannot be determined, do not show guessed or geolocation-based
+  profile results. Tell the user to choose a location manually or choose
+  `Browse`.
+- Manual Browse remains available regardless of location permission and is a
+  separate GPS-independent hierarchical flow.
+
 ## Responsive layout and image constraints
 
 - **Phones:** Show two profile tiles per row.
@@ -32,6 +42,26 @@ This document defines the user experience, visual system, responsive behavior, a
 - Preserve a fluid grid at intermediate widths and size images to fill their
   tiles without overflow. Taglines must not overflow their tiles. Exact
   breakpoints are an implementation decision.
+
+## Browse flow
+
+- Start with a visible list of provinces rather than a province dropdown.
+- Selecting Province, City/Town/Place, and Area/Suburb activates persistent
+  filter controls across the top of the Browse experience. The filters appear
+  in hierarchy order: Province, then City/Town/Place, then Area/Suburb.
+- Area/Suburb choices are labeled under a visible location grouping. The
+  grouping represents the wider place used to organize more granular suburbs.
+- Once all filters are selected, render matching profiles as a table grid.
+  Desktop layouts may use table columns; smaller layouts preserve the same
+  fields in a mobile-readable table/card treatment.
+- Profile rows show Name, Classification, Gender icon, Suburb, and Distance.
+- The current-location control remains at the top of Browse. It defaults to
+  the browser's resolved GPS location and can be changed by direct user action
+  or place selection.
+- The location is set at Browse page load or by direct user action only.
+  If the set location is more than 5 km from the user's latest GPS location,
+  style the location filter with a light-red background to prompt the user to
+  refresh their browser; do not silently replace the selected location.
 
 ## Profile massage-area graphic
 

@@ -9,13 +9,15 @@ This document defines the product scope, navigation, user and therapist journeys
 - **Purpose:** A location-based website for discovering massage-provider
   profiles. The About page should explain that VOOKA helps users find nearby
   massage profiles.
-- **Initial scope:** A location-based home page that discovers nearby nodes
-  and massage profiles through the backend API, plus account/profile
+- **Initial scope:** A location-based NearMe home page that discovers nearby
+  nodes and massage profiles through the backend API, plus account/profile
   management, reviews, manual browsing by South African location, an About
   page, and required legal/privacy pages.
-- **Home page:** Use the device's current location as the initial search
-  location. Let users search for a place by partial name, choose a map
-  location, and adjust the search radius. Also provide a manual Browse path
+- **Home page:** The NearMe option uses the user's current or manually selected
+  location and the NodeService node-finding methodology. Let users search for a
+  place by partial name, choose a map location, and adjust the search radius.
+  If NearMe cannot determine a location, show a clear message directing the
+  user to choose a location manually or choose Browse. Also provide a manual Browse path
   that works without browser location. Show available massage categories,
   profile tiles, and profile details according to the NodeService flow in
   [VOOKA-TECHNICAL.md](VOOKA-TECHNICAL.md).
@@ -40,28 +42,70 @@ This document defines the product scope, navigation, user and therapist journeys
 - Anonymous visitors can browse public content and initiate contact. Favorites
   and in-system messaging are available only to signed-in users; the
   contact-initiation interaction uses public phone/email links on provider
-  profiles.
+  profiles. Providers may publish either or both approved phone and email
+  contact details.
+- Signed-in users may favourite profiles without a launch limit or notification
+  feature.
+- Signed-in users may send basic in-system messages to provider profiles.
+  Participants must remain signed-in account users. Users may block or report
+  other users/profiles; reports enter a moderation queue handled by a trusted
+  operator.
 - Account owners can create, edit, publish, pause, and delete their profiles.
   Require the owner’s informed consent before publishing a profile or its
   personal information.
 - Provide a signed-in owner dashboard for maintaining their account and
   profiles. Show the account status as one of `Inactive`, `Active`,
-  `Suspended`, `Locked`, or `Closed`. Status definitions, transitions, and
-  administrative actions remain open; platform-staff admin tools are not in
-  the initial scope.
+  `Suspended`, `Locked`, or `Closed`.
+  - `Inactive`: registered but not yet approved as a provider.
+  - `Active`: normal account status.
+  - `Suspended`: account is temporarily under enforcement.
+  - `Locked`: account is locked for a security or identity issue.
+  - `Closed`: account was closed by its owner or reached a final closed state.
+  - A trusted operator may set an optional status message when changing a
+    status to `Inactive`, `Suspended`, `Locked`, or `Closed`. Display that
+    message to the account owner in the app UI.
+- Account owners may close their account. A trusted operator may suspend,
+  lock, reactivate, or otherwise change status through a secure backend or
+  operator process. Backend authorization is authoritative; client-only
+  controls are not authorization. Platform-staff tooling is outside the
+  initial app scope.
 - Manual browsing is available as a navigation option and as the fallback
   when browser location is unavailable or denied. The hierarchy is
   `Province → City/Town/Place → Area/Suburb → Profiles`. Manual browsing uses
-  separate backend routes and does not use NodeService. Detailed Browse
-  interactions, route contracts, data hierarchy, filtering, and pagination
-  are deferred for later design.
-- Configure Google Analytics 4 for site measurement. Do not send personally
+  separate backend routes and does not use NodeService.
+- The Browse page opens with a visible list of all provinces, not a dropdown.
+  Selecting a province adds and enables a Province filter at the top and
+  advances to a visible list of City/Town/Place options for that province.
+  Selecting a city/town/place adds and enables a City/Town/Place filter to the
+  right of the Province filter and advances to the area's suburb selection.
+- Area/Suburb options are grouped by location. For example, both Tableview and
+  Parklands appear under a `Blouberg` grouping. Selecting an Area/Suburb adds
+  and enables it as the filter furthest to the right, alongside the Province
+  and City/Town/Place filters.
+- The Browse results page shows all matching profiles in a table grid. Each
+  row shows profile name, classification, gender icon, suburb, and distance
+  from the selected current location.
+- Browsing supports filtering by massage category. Profile results are sorted
+  by profile name or nearest location. List all matching profiles for the
+  active filter combination; do not add pagination at this stage.
+- Levels with no available records are skipped in the hierarchy and the page
+  shows a clear empty state.
+- Configure Google Analytics 4 for site measurement after a required
+  accept/reject consent banner. The launch events are page view, Browse step,
+  NearMe result, profile view, and contact initiation. Do not send personally
   identifying information, account data, profile details, or precise location
   in analytics events. The consent behavior and final event plan require
   privacy/legal review before enabling tracking for users.
-- Include public reviews in the planned first release. Review eligibility,
-  identity display, editing/deletion, moderation, and responses remain open
-  design decisions.
+- Include public reviews in the planned first release.
+- Signed-in users may submit reviews; verification of a completed service is
+  not required for launch. Reviews use anonymous attribution rather than the
+  user's public name or Profile.
+- A review author may edit or delete their own review. Provider profile owners
+  may respond to reviews. Owner responses require provider consent and are
+  subject to the same public-profile approval and publication controls.
+- Signed-in users may report reviews. Reports enter a moderation queue handled
+  by a trusted operator, who may hide or remove a review and apply account or
+  profile action through the approved backend process.
 - On smaller screens, use a burger menu for navigation.
 - On larger viewports, show a fully named “Menu” control rather than only the
   burger icon.
@@ -76,10 +120,14 @@ This document defines the product scope, navigation, user and therapist journeys
   location. If the running preview still uses sample data or does not access
   device location, state that clearly.
 - The site must provide Terms of Use and a POPIA-focused privacy notice and
-  consent flow. Legal wording and the final compliance approach require review
-  by qualified South African counsel before public launch.
+  consent flow. The owner has chosen not to obtain formal external South African
+  legal review before public launch. Terms, privacy notice, consent language,
+  age/Sensual policy, reviews, account deletion, POPIA duties, breach processes,
+  operator contracts, and cross-border transfers remain owner-reviewed
+  compliance responsibilities. Public launch proceeds only when the owner
+  approves the final launch state.
 - The initial launch market is South Africa. Users and provider-profile owners
-  must be 18 or older. The age-assurance method is not yet decided.
+  must be 18 or older.
 
 ## Account and profile model
 
@@ -93,13 +141,17 @@ This document defines the product scope, navigation, user and therapist journeys
   profiles. Enforce ownership in the backend/database with RLS; hiding controls
   in the client is not sufficient authorization.
 - Show the signed-in account's status as `Inactive`, `Active`, `Suspended`,
-  `Locked`, or `Closed`. The status source of truth, definitions, transitions,
-  user-facing effects, and authorized status changes remain open decisions.
-  The initial admin UI is the owner's account/profile dashboard; platform
-  staff administration is deferred.
-- Require account/profile owners and site users to be at least 18. The launch
-  market is South Africa. The age-assurance method, and any additional age
-  controls for the Adult Massage category, remain to be decided before launch.
+  `Locked`, or `Closed`. The status source of truth and transitions are backend
+  managed. Account owners may close their account; trusted operators may
+  suspend, lock, reactivate, or close accounts. An operator may attach an
+  optional status message to a non-active status for display to the account
+  owner. Platform-staff administration is outside the initial app UI.
+- Require account/profile owners and site users to be at least 18. Use an
+  explicit 18+ declaration during account registration. The same 18+ gate
+  applies to all site users and all profile categories. Provider
+  registration additionally requires the existing manual therapist review.
+  South African counsel must approve whether this assurance method is adequate
+  before public launch.
 - Profile detail fields and which details are public remain deferred. Require
   explicit owner consent before publishing a profile, photo, or personal
   information; allow an owner to pause or remove a profile and initiate
@@ -126,12 +178,19 @@ This document defines the product scope, navigation, user and therapist journeys
 - All signed-in users have a user Profile page, distinct from provider
   profiles. It lets the user set their display name, gender, race, date of
   birth, and profile picture. These fields are optional and private unless
-  the user chooses to share them. Define the sharing controls and audience,
-  whether sharing is configured field-by-field or for the whole profile, the
-  curated gender/race options, and how profile pictures are stored/served.
-  Treat these fields, especially date of birth and race, as personal
-  information and define their purpose, access, retention, and deletion in the
-  privacy design before collection.
+  the user chooses to share the whole profile.
+- Profile sharing uses one public/private toggle for the entire user Profile;
+  it is not configured field-by-field. Shared Profile fields are access-controlled
+  by that audience setting.
+- Gender and race use curated lists. Race remains optional. Both lists include
+  a `Prefer not to say` option; exact provider-curated values remain to be
+  finalized.
+- Profile fields and profile pictures are retained only for the active account
+  life. Removing a field or picture deletes or revokes it, and account deletion
+  removes the Profile and its data.
+- Treat these fields, especially date of birth and race, as personal
+  information. Define purpose, access, secure storage/serving, and deletion
+  in the privacy design before collection.
 - Every account has a backend-managed therapist flag (`therapist`, boolean).
   An account with `therapist=true` sees the Therapist Dashboard at the
   Therapists destination. It contains an Account view and a Profiles area
@@ -141,15 +200,26 @@ This document defines the product scope, navigation, user and therapist journeys
   Therapists destination, leading to the therapist registration flow. The flow
   asks for a Business Name or Personal Name; the backend stores the chosen
   value as the account's `AccountName`. The backend, not a client-only flag,
-  is authoritative for therapist status and account name. Registration
-  requires manual review by an operator outside the app before the account
-  becomes `therapist=true`; review criteria and the user-facing status flow
-  are TBD. Therapists can edit `AccountName` in the dashboard's Account view.
+  is authoritative for therapist status and account name.
+- Therapist registration requires a named trusted operator to review the
+  submitted Business Name or Personal Name and supplied provider details
+  outside the app. The review states are `Pending review`, `Approved`, and
+  `Rejected`. Rejection includes a short reason for the applicant. Approval
+  sets `therapist=true` through a trusted backend operation; therapist status
+  and review history must not be settable directly by the account owner.
+- Therapists can edit `AccountName` in the dashboard's Account view.
 - A therapist can add one or more provider profiles under the account. Each
-  has a profile title (provisional field name: `ProfileTitle`) and the
-  profile-specific information defined by the provider-profile design. The
-  exact title field name and the remaining profile fields are open until that
-  design is settled.
+  profile uses `ProfileTitle` for its public title/name and has one primary
+  massage classification: `Massage`, `Sensual Massage`,
+  `Healing/Spiritual`, or `Sports`.
+- A provider profile includes gender, suburb, public description, selected
+  public phone/email contact details, photos, recurring operating hours,
+  absence periods, and the 12-part massage-area state. The owner chooses
+  which approved contact details are public.
+- Publishing or republishing a profile requires explicit owner consent for all
+  public personal information and profile photos. Pausing or deleting a profile
+  removes or revokes that public profile presentation according to the
+  publication lifecycle. Profile deletion requires confirmation.
 - Favorites and in-system messages require authentication. Message
   participants must be signed-in users; message eligibility, blocking/report
   controls, retention, notifications, and moderation are open design work.
@@ -163,9 +233,4 @@ This document defines the product scope, navigation, user and therapist journeys
 
 ## Open product decisions
 
-- Design the Browse screens, Province → City/Town/Place → Area/Suburb flow, filtering/order/pagination, and its route/data contracts.
-- Define account-status meanings, transitions, effects, and authorized changes; define therapist-review criteria, responsible operator, user-facing statuses, and whether review tooling is needed.
-- Define provider-profile fields and the Therapist Dashboard's Account/Profiles/Billing/Stats scope.
-- Define user Profile sharing controls/audience and curated gender/race choices.
-- Decide which provider phone/email details may be public and define messaging eligibility, blocking/reporting, notifications, favorite behavior, and account-deletion handling.
-- Decide profile-detail fields, age assurance, review eligibility/moderation, and profile reporting/takedown.
+- Decide remaining profile-detail presentation and profile reporting/takedown behavior.

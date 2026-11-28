@@ -34,8 +34,9 @@ This document defines the application and backend architecture, APIs, data platf
   location” and offer Browse; do not request geolocation-based profile data.
 - Provide a location textbox and search button for partial place-name searches,
   plus a map that supports zooming and dropping a pin. A selected search result
-  or dropped pin sets `searchLocation`. The geocoding/map provider is not yet
-  specified. All GPS locations, including search points and node locations,
+  or dropped pin sets `searchLocation`. Use OpenStreetMap and a compatible
+  geocoding provider for place search and map pin selection. All GPS locations,
+  including active search points and node locations,
   use decimal degrees.
 - The client-side node-selection algorithm uses `searchLocation` to determine
   which `NodeID` values to request. The default search radius is 20 km; the
@@ -49,16 +50,41 @@ This document defines the application and backend architecture, APIs, data platf
   first candidate with data and its available categories and profile counts.
   The client owns node selection; there is no `/supernodes/{SuperNodeID}`
   fallback. Do not treat network or server errors as an empty result.
+- NearMe is the initial location-discovery flow and uses NodeService and the
+  client-side node-finding methodology. If no location can be resolved,
+  return a user-action state directing the caller to manual location selection
+  or Browse; do not substitute a guessed location or profile result.
 - Manual Browse is separate from NodeService. It uses dedicated backend routes
   to navigate South African locations by Province, City/Town/Place, and
-  Area/Suburb, then retrieve profiles for the selected area without GPS or a
-  radius search. Exact hierarchy records, routes, response shape, category
-  filtering, and pagination will be designed separately.
+  Area/Suburb, then retrieve profiles for the selected area. The hierarchy
+  response is `Province -> City/Town/Place -> Area/Suburb -> Profiles`.
+- Browse route contracts use dedicated REST endpoints for province lists,
+  city/town/place lists, grouped Area/Suburb lists, and profile results. The
+  hierarchy must include a grouping label for each Area/Suburb. Exact route
+  paths and response field names remain implementation decisions.
+- Browse profile responses contain Name, Classification, Gender, Suburb,
+  profile coordinates, and the profile identifier. The client calculates
+  distance from the active Browse location to the profile and sorts or filters
+  the returned rows. Category filtering uses the same category slugs defined
+  for NodeService.
+- Results for an active hierarchy/filter combination are returned without
+  pagination in the initial Browse design. The server may cap or limit an
+  unsafe result set later, but that behavior is not specified for the initial
+  implementation.
+- Levels with no available records are skipped from the hierarchy. If a
+  requested hierarchy level has no matching records, return a clear
+  application-level empty result rather than a server error.
+- The Browse location filter defaults to browser GPS location and is
+  independently replaceable through a direct user location action. It is not
+  recalculated during Browse interaction after page load. The client compares
+  the active location with a newly resolved browser GPS location; if distance
+  exceeds 5 km, the UI applies the light-red refresh warning. Location
+  precision, consent, and retention remain governed by the privacy document.
 - Each node response includes no more than four available categories, and
   includes only categories with more than zero profiles. The category labels
   and URL slugs are:
   - `Massage` — `massage`
-  - `Adult Massage` — `adult-massage`
+  - `Sensual Massage` — `sensual-massage`
   - `Healing/Spiritual` — `healing-spiritual`
   - `Sports` — `sports`
 - When no profiles are found, show a concise “No profiles in your area”
@@ -166,9 +192,19 @@ This document defines the application and backend architecture, APIs, data platf
   profiles; separate staff logins for a shared business account are deferred.
 - New accounts start as non-therapist accounts. Therapist registration is
   reviewed before `therapist=true` is set. Therapist status and `AccountName`
-  are maintained by trusted backend operations; define review authority,
-  status transitions, and authorization rules with the registration flow.
-  Therapists may edit `AccountName` from their Account view.
+  are maintained by trusted backend operations. The applicant sees
+  `Pending review`, `Approved`, or `Rejected` status. Rejection stores a short
+  operator reason. A named trusted operator manually reviews the submitted
+  business/personal name and provider details outside the app, then uses a
+  privileged backend process to approve or reject the application.
+- Account status is stored and enforced by the backend. Supported statuses are
+  `Inactive`, `Active`, `Suspended`, `Locked`, and `Closed`. Trusted backend
+  operations set status and an optional status message for non-active states;
+  the app displays that message to the account owner. Owners may close their
+  account. Operators may suspend, lock, reactivate, or close accounts according
+  to backend authorization rules. RLS or equivalent server authorization must
+  reject direct client attempts to change status, therapist status, or account
+  name outside their permitted operations.
 - Treat email address and optional phone number as profile/contact fields, not
   as account identifiers. Do not rely on email alone to link identities.
 - Validate Supabase-issued tokens for authenticated requests. Apply database
@@ -208,8 +244,10 @@ This document defines the application and backend architecture, APIs, data platf
   secrets in GitHub Environments/Cloudflare secrets; never commit credentials.
   Once migrations are established, make hosted schema changes through
   reviewed, versioned migrations rather than dashboard edits.
-- Before launch, define and test encrypted database backup/restore, error
-  monitoring, incident response, and quota alerts. The Free plan does not
+- Before launch, create encrypted manual SQL exports for Dev and Production,
+  test restore procedures, and document a recovery runbook. Use
+  Cloudflare/Supabase dashboards, quota alerts, basic error logging, and a
+  named incident owner for monitoring and incident response. The Free plan does not
   provide managed database backups, and Cloudflare/Supabase free allowances
   can be exhausted or paused; document the operational response and upgrade
   triggers.
@@ -256,12 +294,12 @@ This document defines the application and backend architecture, APIs, data platf
   as `AccountName` through the backend. An operator manually reviews
   registrations outside the app before the backend marks the account as a
   therapist; therapists can edit `AccountName` in the Account view.
-- The Therapist Dashboard includes Account and per-profile views; Billing and
-  Stats are TBD. The user's Profile page is separate from provider profiles
+- The Therapist Dashboard includes Account and per-profile views for launch;
+  Billing and Stats remain deferred. The user's Profile page is separate from provider profiles
   and supports optional display name, gender, race, date of birth, and profile
   picture fields. They are private unless the user opts to share them; sharing
   controls/audience and gender/race choices remain to be designed. Use
-  `ProfileTitle` provisionally for a provider profile's title field.
+  `ProfileTitle` for the provider profile title/name field.
 - The About copy should explain VOOKA's location-based massage-profile
   discovery.
 - Use Angular Material toolbar/menu/button components for the responsive,
@@ -282,7 +320,9 @@ This document defines the application and backend architecture, APIs, data platf
   fallback. It uses dedicated backend routes, not NodeService; the detailed
   Browse experience is deferred.
 - Configure Google Analytics 4 only after the privacy notice and consent
-  behavior have been reviewed. Do not include personal/account/profile data or
+  behavior have been reviewed and a required accept/reject consent banner is
+  available. Send only page view, Browse step, NearMe result, profile view, and
+  contact-initiation events. Do not include personal/account/profile data or
   precise location in events; keep Dev measurement separate from Production.
 - Include Terms of Use and a POPIA privacy notice and consent flow. Use
   placeholder legal copy only during development; have qualified South
@@ -294,5 +334,5 @@ This document defines the application and backend architecture, APIs, data platf
 
 ## Open technical and operational decisions
 
-- Decide the map/geocoding provider and costs, and finalize any remaining node-selection algorithm details.
+- Finalize the 10 km node-grid origin, projection, edge rules, and ID calculation.
 - Define backup/recovery, monitoring, quota alerts, and support/incident response before production launch.

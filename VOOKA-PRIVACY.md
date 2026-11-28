@@ -15,11 +15,12 @@ This document defines privacy, consent, legal, and personal-data handling requir
   deletion, security safeguards, and the contact/complaint process. Do not
   treat consent as a substitute for assessing all lawful processing
   requirements.
-- Before launch, obtain qualified South African legal review of the Terms of
-  Use, privacy notice, consent language, age policy, review rules, and the
-  platform's POPIA responsibilities. Confirm any Information Officer,
-  operator-contract, incident/breach, and cross-border transfer obligations
-  with counsel/the Information Regulator.
+- Before launch, complete an internal POPIA compliance checklist covering the
+  Terms of Use, privacy notice, consent language, Sensual/18+ policy, reviews,
+  account deletion, Information Officer responsibilities, operator contracts,
+  incident/breach processes, and cross-border transfers. The owner has chosen
+  not to obtain formal external South African legal review; this decision does
+  not certify or guarantee legal compliance.
 - Evaluate data residency and international transfers for Supabase, Cloudflare
   Workers/Pages/R2, Google sign-in and Google Analytics 4, and any
   map/geocoding provider before selecting production settings. Exact location
@@ -34,6 +35,29 @@ This document defines privacy, consent, legal, and personal-data handling requir
 
 ## Open privacy and legal decisions
 
-- Define purpose, sharing controls, access, retention, and deletion for user Profile fields and profile pictures, and privacy controls for public provider contact details.
-- Decide location precision/retention and the Google Analytics 4 events, consent behavior, and environment setup.
+- Define purpose and privacy controls for public provider contact details.
+- Public launch will require an explicit 18+ declaration from account users.
+  The same declaration gate applies to all profile categories, including
+  Sensual Massage. Sensual Massage means a massage focused on the senses and
+  is not a substitute for or label for Adult Massage. Provider accounts require the same declaration plus manual therapist
+  review. Counsel must approve this approach before launch.
+- Provider Profiles may publish an approved public phone number, email address,
+  or both, but only after owner consent. Public contact values must be
+  accessible to anonymous visitors for direct contact.
+- In-system messages belong to the participating signed-in accounts and are
+  retained while participant accounts remain active. Account deletion removes
+  or revokes retained message data under the account-deletion process.
+- User Profiles use one public/private whole-profile toggle. Gender and race
+  use curated lists with a `Prefer not to say` option; exact list values remain
+  to be finalized. Profile data and pictures are retained only for account life
+  and removed after field removal or account deletion.
+- Use OpenStreetMap and compatible geocoding for active map/place search.
+- For location, use decimal degrees for active search and store only a coarse
+  or directly selected Browse location. Do
+  not retain live GPS history or expose precise location unless a later
+  approved purpose and consent requirement allow it.
+- Use a required accept/reject GA4 consent banner for the initial site.
+  Analytics events are limited to page view, Browse step, NearMe result,
+  profile view, and contact initiation. Keep Dev traffic on separate
+  measurement configuration or filters and exclude it from Production reporting.
 - Complete South African legal review of Terms/Privacy/consent and POPIA responsibilities.
