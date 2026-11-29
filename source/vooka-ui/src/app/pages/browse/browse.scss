@@ -1,0 +1,275 @@
+.browse-page {
+  width: min(100% - 32px, 960px);
+  margin: 0 auto;
+  padding: clamp(32px, 6vw, 64px) 0 72px;
+}
+
+.browse-heading {
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #a64c75;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 10px;
+  color: #33283b;
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+  letter-spacing: -0.04em;
+}
+
+.browse-heading > p:last-child {
+  color: #6a606c;
+}
+
+.browse-filters {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 34px;
+  padding: 6px 10px;
+  border: 1px solid #ecdee7;
+  border-radius: 12px;
+  background: #fff;
+  flex-wrap: wrap;
+}
+
+.browse-filters button {
+  color: #6f4a61;
+  font-size: 0.86rem;
+}
+
+.browse-filters .current-filter {
+  background: #f7e9f0;
+  color: #783c60;
+  font-weight: 600;
+}
+
+.filter-divider {
+  color: #aa99a7;
+}
+
+.selection-section h2,
+.results-section h2 {
+  margin-bottom: 18px;
+  color: #403440;
+  font-size: 1.3rem;
+}
+
+.choice-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.choice-card {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-color: #e8dce5;
+  border-radius: 12px;
+  background: #fff;
+  color: #493b48;
+  text-align: left;
+}
+
+.choice-arrow {
+  color: #98617d;
+  font-size: 1.5rem;
+}
+
+.area-group {
+  margin: 24px 0 30px;
+}
+
+.area-group h3 {
+  margin-bottom: 10px;
+  color: #71566a;
+  font-size: 0.95rem;
+}
+
+.results-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.results-heading h2 {
+  margin-bottom: 0;
+}
+
+.result-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.result-controls mat-form-field {
+  width: 170px;
+}
+
+.desktop-results {
+  overflow: hidden;
+  border: 1px solid #eadfe7;
+  border-radius: 14px;
+  background: #fff;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 15px 18px;
+  border-bottom: 1px solid #f0e9ee;
+}
+
+th {
+  background: #f9f2f6;
+  color: #685768;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+td {
+  color: #504653;
+  font-size: 0.9rem;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+td a {
+  color: #74435f;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.gender-symbol {
+  color: #79506b;
+  font-size: 1.15rem;
+}
+
+.mobile-results {
+  display: none;
+}
+
+.empty-state {
+  padding: 30px;
+  border-radius: 14px;
+  background: #f8f1f5;
+  color: #645765;
+  text-align: center;
+}
+
+.empty-state h3 {
+  margin-bottom: 8px;
+  color: #493947;
+}
+
+.empty-state p {
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .result-controls {
+    width: 100%;
+  }
+
+  .result-controls mat-form-field {
+    width: 50%;
+  }
+
+  .desktop-results {
+    display: none;
+  }
+
+  .mobile-results {
+    display: grid;
+    gap: 10px;
+  }
+
+  .mobile-result-card {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #eadfe7;
+    border-radius: 12px;
+    background: #fff;
+    color: #463a45;
+    text-decoration: none;
+  }
+
+  .mobile-result-card img {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 auto;
+    border-radius: 9px;
+    object-fit: cover;
+  }
+
+  .mobile-result-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mobile-result-copy strong {
+    font-size: 0.95rem;
+  }
+
+  .mobile-result-copy span,
+  .mobile-distance {
+    color: #756a76;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .choice-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .browse-filters {
+    padding-inline: 5px;
+  }
+
+  .browse-filters button {
+    padding-inline: 8px;
+    font-size: 0.76rem;
+  }
+
+  th,
+  td {
+    padding-inline: 10px;
+  }
+}

@@ -4,9 +4,20 @@ This document defines the user experience, visual system, responsive behavior, a
 
 ## Visual design
 
-- Use HTML5 and Google Material Design with a pastel pink and blue palette.
-  Exact colors and theme roles are open for visual review; propose
+- Use Angular Material as the component and interaction foundation for all
+  standard UI, including toolbars, menus, buttons, icon buttons, cards or
+  surfaces, lists, form fields, selects, checkboxes, dialogs, snackbars, and
+  progress indicators.
+- Apply a custom Material theme built on the product's pastel pink and blue
+  palette. Prefer theme tokens and Material component variants over bespoke
+  replacements for standard controls. Do not imitate a competing design system
+  or add a separate component framework.
+- Keep exact colors and theme roles open for visual review; propose
   mobile-first design directions before choosing final color tokens.
+- In the initial UI prototype, show a persistent demo-mode notice wherever
+  mock data is presented. Clearly identify sample locations and profiles as
+  examples; do not imply that device location, sign-in, or live backend data is
+  connected.
 - Design mobile-first, then enhance the layout for tablets and desktop.
   Maintain accessible contrast, readable type, and touch-friendly controls.
 - Each profile is an image-led tile with its tagline overlaid on the image.

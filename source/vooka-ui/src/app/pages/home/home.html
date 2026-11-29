@@ -1,32 +1,69 @@
-<section class="listing-page" aria-labelledby="listing-heading">
-  <header class="page-intro">
-    <p class="eyebrow">LOCAL CLASSIFIEDS</p>
-    <h1 id="listing-heading">Find something around you</h1>
-    <p class="intro-copy">Explore services, opportunities, and finds close to home.</p>
-  </header>
+<section class="discovery-page" aria-labelledby="discovery-heading">
+  <div class="hero">
+    <p class="eyebrow">MASSAGE, ON YOUR TERMS</p>
+    <h1 id="discovery-heading">Find a massage profile near you</h1>
+    <p class="hero-copy">
+      Explore local providers and find the kind of care that feels right for you.
+    </p>
 
-  <div class="item-grid">
-    @for (item of items; track item.id) {
-      <mat-card
-        class="listing-card"
-        [class.title-dark]="item.titleTone === 'dark'"
-        [class.title-light]="item.titleTone === 'light'"
-        role="article"
-        [attr.aria-label]="item.title"
-      >
-        <picture class="image-frame">
-          <source media="(max-width: 599px)" [srcset]="imageUrl(item.imageId, 400)" />
-          <img
-            [src]="imageUrl(item.imageId, 800)"
-            [alt]="item.imageAlt"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-        <div class="listing-title">
-          <h2>{{ item.title }}</h2>
-        </div>
-      </mat-card>
+    @if (data(); as homeData) {
+      <div class="location-card">
+        <span class="location-mark" aria-hidden="true">⌖</span>
+        <span class="location-label">
+          <span class="location-caption">Sample search area</span>
+          <strong>{{ homeData.sampleLocation }}</strong>
+        </span>
+        <a mat-button routerLink="/browse">Choose an area</a>
+      </div>
     }
   </div>
+
+  @if (data(); as homeData) {
+    <section class="category-list" aria-label="Massage categories">
+      @for (category of homeData.categories; track category.id) {
+        <section class="category-section">
+          <button
+            mat-button
+            class="category-bar"
+            [class.category-massage]="category.id === 'Massage'"
+            [class.category-sensual]="category.id === 'Sensual Massage'"
+            [class.category-healing]="category.id === 'Healing/Spiritual'"
+            [class.category-sports]="category.id === 'Sports'"
+            [attr.aria-expanded]="isExpanded(category.id)"
+            (click)="toggleCategory(category.id)"
+          >
+            <span class="category-title">{{ category.id }}</span>
+            <span class="category-count">{{ category.profiles.length }} profiles</span>
+            <span class="category-chevron" aria-hidden="true">
+              {{ isExpanded(category.id) ? '−' : '+' }}
+            </span>
+          </button>
+
+          @if (isExpanded(category.id)) {
+            <div class="profile-grid">
+              @for (profile of category.profiles; track profile.id) {
+                <a
+                  class="profile-tile"
+                  [routerLink]="['/profiles', profile.id]"
+                  [attr.aria-label]="'View ' + profile.name + '’s profile'"
+                >
+                  <img
+                    [src]="profile.photoUrl"
+                    [alt]="'Illustration for sample profile ' + profile.name"
+                  />
+                  <span class="tile-scrim"></span>
+                  <span class="profile-tagline">{{ profile.tagline }}</span>
+                  <span class="profile-name">{{ profile.name }}</span>
+                </a>
+              } @empty {
+                <p class="category-empty">No sample profiles in this category yet.</p>
+              }
+            </div>
+          }
+        </section>
+      }
+    </section>
+  } @else {
+    <p class="loading-copy" role="status">Loading sample profiles…</p>
+  }
 </section>

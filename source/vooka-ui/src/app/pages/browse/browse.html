@@ -1,0 +1,153 @@
+<section class="browse-page" aria-labelledby="browse-heading">
+  <header class="browse-heading">
+    <p class="eyebrow">EXPLORE BY AREA</p>
+    <h1 id="browse-heading">Browse massage profiles</h1>
+    <p>Choose a place to explore sample profiles. You don't need to share your location.</p>
+  </header>
+
+  <nav class="browse-filters" aria-label="Selected location">
+    @if (selectedProvince; as province) {
+      <button mat-button (click)="resetToProvince()" [class.current-filter]="!selectedCity">
+        {{ province.name }}
+      </button>
+    }
+    @if (selectedCity; as city) {
+      <span class="filter-divider" aria-hidden="true">›</span>
+      <button mat-button (click)="resetToCity()" [class.current-filter]="!selectedArea">
+        {{ city.name }}
+      </button>
+    }
+    @if (selectedArea; as area) {
+      <span class="filter-divider" aria-hidden="true">›</span>
+      <button mat-button class="current-filter" (click)="resetToArea()">{{ area }}</button>
+    }
+  </nav>
+
+  @if (!selectedProvince) {
+    <section class="selection-section" aria-labelledby="province-heading">
+      <h2 id="province-heading">Choose a province</h2>
+      <div class="choice-list">
+        @for (province of provinces(); track province.name) {
+          <button mat-stroked-button class="choice-card" (click)="selectProvince(province)">
+            <span>{{ province.name }}</span
+            ><span class="choice-arrow" aria-hidden="true">›</span>
+          </button>
+        } @empty {
+          <p>Loading sample places…</p>
+        }
+      </div>
+    </section>
+  } @else if (!selectedCity) {
+    <section class="selection-section" aria-labelledby="city-heading">
+      <h2 id="city-heading">Choose a city, town, or place</h2>
+      <div class="choice-list">
+        @for (city of selectedProvince.cities; track city.name) {
+          <button mat-stroked-button class="choice-card" (click)="selectCity(city)">
+            <span>{{ city.name }}</span
+            ><span class="choice-arrow" aria-hidden="true">›</span>
+          </button>
+        } @empty {
+          <p>No sample places are available in this province yet.</p>
+        }
+      </div>
+    </section>
+  } @else if (!selectedArea) {
+    <section class="selection-section" aria-labelledby="area-heading">
+      <h2 id="area-heading">Choose an area or suburb</h2>
+      @for (group of selectedCity.areaGroups; track group.name) {
+        <section class="area-group" [attr.aria-labelledby]="'group-' + group.name">
+          <h3 [id]="'group-' + group.name">{{ group.name }}</h3>
+          <div class="choice-list">
+            @for (area of group.suburbs; track area) {
+              <button mat-stroked-button class="choice-card" (click)="selectArea(area)">
+                <span>{{ area }}</span
+                ><span class="choice-arrow" aria-hidden="true">›</span>
+              </button>
+            }
+          </div>
+        </section>
+      } @empty {
+        <p>No sample areas are available in this place yet.</p>
+      }
+    </section>
+  } @else {
+    <section class="results-section" aria-labelledby="results-heading">
+      <div class="results-heading">
+        <div>
+          <p class="eyebrow">SAMPLE RESULTS</p>
+          <h2 id="results-heading">Profiles in {{ selectedArea }}</h2>
+        </div>
+        <div class="result-controls">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Category</mat-label>
+            <mat-select [(value)]="classificationFilter">
+              <mat-option value="All">All categories</mat-option>
+              @for (classification of classifications; track classification) {
+                <mat-option [value]="classification">{{ classification }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Sort by</mat-label>
+            <mat-select [(value)]="sortBy">
+              <mat-option value="name">Name</mat-option>
+              <mat-option value="nearest">Nearest</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      @if (loadingProfiles()) {
+        <p role="status">Loading sample profiles…</p>
+      } @else if (visibleProfiles.length) {
+        <div class="desktop-results">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Classification</th>
+                <th scope="col">Gender</th>
+                <th scope="col">Suburb</th>
+                <th scope="col">Distance</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (profile of visibleProfiles; track profile.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/profiles', profile.id]">{{ profile.name }}</a>
+                  </td>
+                  <td>{{ profile.classification }}</td>
+                  <td>
+                    <span class="gender-symbol" aria-label="{{ profile.gender }}">{{
+                      genderSymbol(profile.gender)
+                    }}</span>
+                  </td>
+                  <td>{{ profile.suburb }}</td>
+                  <td>{{ profile.distanceKm }} km</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="mobile-results">
+          @for (profile of visibleProfiles; track profile.id) {
+            <a class="mobile-result-card" [routerLink]="['/profiles', profile.id]">
+              <img [src]="profile.photoUrl" [alt]="''" />
+              <span class="mobile-result-copy">
+                <strong>{{ profile.name }}</strong>
+                <span>{{ profile.classification }} · {{ profile.suburb }}</span>
+              </span>
+              <span class="mobile-distance">{{ profile.distanceKm }} km</span>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <h3>No matching sample profiles</h3>
+          <p>Try a different area or select all categories.</p>
+        </div>
+      }
+    </section>
+  }
+</section>

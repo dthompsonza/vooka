@@ -1,129 +1,278 @@
-.listing-page {
-  width: min(100% - 32px, 1600px);
+.discovery-page {
+  width: min(100% - 32px, 800px);
   margin: 0 auto;
-  padding: clamp(32px, 5vw, 64px) 0 72px;
+  padding: 28px 0 64px;
 }
 
-.page-intro {
-  margin: 0 0 32px;
+.hero {
+  padding: 40px clamp(4px, 5vw, 42px) 30px;
   text-align: center;
 }
 
 .eyebrow {
-  margin: 0 0 8px;
-  color: #6a4fb3;
-  font-size: 0.75rem;
+  margin: 0 0 10px;
+  color: #a64c75;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.16em;
 }
 
 h1 {
-  margin: 0;
-  color: #211b2c;
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  max-width: 680px;
+  margin: 0 auto;
+  color: #33283b;
+  font-size: clamp(2rem, 5.5vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
 }
 
-.intro-copy {
-  margin: 12px 0 0;
-  color: #625e68;
-  font-size: 1rem;
+.hero-copy {
+  max-width: 520px;
+  margin: 16px auto 0;
+  color: #625a67;
+  font-size: 1.05rem;
+  line-height: 1.6;
 }
 
-.item-grid {
+.location-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  margin-top: 26px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid #e8dce6;
+  border-radius: 999px;
+  background: #fff;
+  text-align: left;
+  box-shadow: 0 5px 20px rgb(75 44 66 / 7%);
+}
+
+.location-mark {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: 20px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #f7e9f0;
+  color: #994a70;
+  font-size: 1.45rem;
 }
 
-.listing-card {
-  position: relative;
-  width: min(95vw, 400px);
-  max-width: 400px;
-  padding: 0;
+.location-label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.location-caption {
+  color: #817785;
+  font-size: 0.7rem;
+}
+
+.location-label strong {
   overflow: hidden;
-  border-radius: 18px;
-  aspect-ratio: 4 / 3;
-  box-shadow: 0 4px 16px rgb(34 22 54 / 12%);
-  transition:
-    box-shadow 180ms ease,
-    transform 180ms ease;
+  color: #3a303e;
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.listing-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgb(34 22 54 / 18%);
+.location-card a {
+  flex: 0 0 auto;
+  color: #783c60;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
-.image-frame,
-.image-frame img {
+.category-list {
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.category-section + .category-section {
+  border-top: 1px solid rgb(67 49 67 / 8%);
+}
+
+.category-bar {
+  display: flex;
+  width: 100%;
+  min-height: 62px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  border: 0;
+  color: #3b2e3a;
+  cursor: pointer;
+  text-align: left;
+  transition: filter 150ms ease;
+}
+
+.category-bar:hover {
+  filter: saturate(1.12);
+}
+
+.category-title {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.category-count {
+  color: rgb(55 42 57 / 70%);
+  font-size: 0.82rem;
+}
+
+.category-chevron {
+  width: 22px;
+  color: #534255;
+  font-size: 1.35rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.category-massage {
+  background: #f3dfe9;
+}
+
+.category-sensual {
+  background: #f7e7dc;
+}
+
+.category-healing {
+  background: #e2eee8;
+}
+
+.category-sports {
+  background: #dfeaf2;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  background: #f1e9ee;
+}
+
+.profile-tile {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  color: #fff;
+  text-decoration: none;
+}
+
+.profile-tile img {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.image-frame img {
   object-fit: cover;
+  transition: transform 220ms ease;
 }
 
-.listing-title {
+.profile-tile:hover img {
+  transform: scale(1.035);
+}
+
+.tile-scrim {
   position: absolute;
-  inset: auto 0 0;
-  padding: 42px 18px 18px;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, rgb(28 22 31 / 76%));
 }
 
-.listing-title h2 {
-  margin: 0;
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
+.profile-tagline,
+.profile-name {
+  position: absolute;
+  right: 12px;
+  left: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-tagline {
+  bottom: 38px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: clamp(0.78rem, 2vw, 1rem);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.profile-name {
+  bottom: 13px;
+  font-size: 0.78rem;
   font-weight: 700;
-  line-height: 1.2;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 8%);
 }
 
-.title-dark .listing-title {
-  color: #211b2c;
-  background: linear-gradient(transparent, rgb(255 255 255 / 84%));
-}
-
-.title-light .listing-title {
-  color: #fff;
-  background: linear-gradient(transparent, rgb(20 15 28 / 72%));
+.category-empty,
+.loading-copy {
+  padding: 24px;
+  color: #6b626e;
+  font-size: 0.92rem;
 }
 
 @media (min-width: 600px) {
-  .item-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+  .discovery-page {
+    padding-top: 34px;
   }
 
-  .listing-card {
-    width: 100%;
-    max-width: 800px;
+  .profile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .category-bar {
+    min-height: 68px;
+    padding-inline: 24px;
   }
 }
 
-@media (min-width: 960px) {
-  .item-grid {
+@media (min-width: 820px) {
+  .profile-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
   }
 }
 
-@media (min-width: 1280px) {
-  .item-grid {
+@media (min-width: 1100px) {
+  .profile-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 28px;
+  }
+}
+
+@media (max-width: 420px) {
+  .discovery-page {
+    width: 100%;
+    padding-top: 12px;
+  }
+
+  .hero {
+    padding-top: 34px;
+  }
+
+  .location-card {
+    gap: 8px;
+    padding-left: 10px;
+  }
+
+  .location-card a {
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 0.75rem;
+  }
+
+  .category-list {
+    border-radius: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .listing-card {
+  .profile-tile img {
     transition: none;
-  }
-
-  .listing-card:hover {
-    transform: none;
   }
 }

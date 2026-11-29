@@ -1,0 +1,68 @@
+<section class="detail-page" aria-labelledby="profile-heading">
+  @if (profile(); as item) {
+    <a class="back-link" mat-button routerLink="/browse">‹ Back to Browse</a>
+    <article class="profile-detail">
+      <img
+        class="detail-photo"
+        [src]="item.photoUrl"
+        [alt]="'Illustration for sample profile ' + item.name"
+      />
+      <div class="detail-copy">
+        <p class="eyebrow">{{ item.classification }} · Sample profile</p>
+        <h1 id="profile-heading">{{ item.name }}</h1>
+        <p class="tagline">{{ item.tagline }}</p>
+        <p class="location">
+          {{ item.suburb }}, {{ item.city }} <span>·</span> Sample distance:
+          {{ item.distanceKm }} km
+        </p>
+
+        <div class="rating" aria-label="{{ item.rating }} out of 5 stars">
+          <span aria-hidden="true">★★★★★</span>
+          <strong>{{ item.rating }}</strong>
+          <span class="review-count">({{ item.reviewCount }} reviews)</span>
+        </div>
+
+        <p class="description">{{ item.description }}</p>
+
+        <section class="areas" aria-labelledby="areas-heading">
+          <h2 id="areas-heading">Massage areas</h2>
+          <div class="area-chips">
+            @for (area of item.massageAreas; track area) {
+              <span>{{ area }}</span>
+            }
+          </div>
+        </section>
+
+        <a class="sign-in-cta" mat-flat-button routerLink="/sign-in"
+          >Sign in to save this profile</a
+        >
+        <p class="sample-contact-note">Contact details are not enabled in this demo.</p>
+      </div>
+    </article>
+
+    <section class="reviews" aria-labelledby="reviews-heading">
+      <div class="reviews-heading">
+        <div>
+          <p class="eyebrow">COMMUNITY FEEDBACK</p>
+          <h2 id="reviews-heading">Reviews</h2>
+        </div>
+        <a mat-button routerLink="/sign-in">Sign in to write a review</a>
+      </div>
+      @for (review of item.reviews; track review) {
+        <article class="review-card">
+          <span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span>
+          <p>{{ review }}</p>
+          <span class="review-author">Anonymous · Sample review</span>
+        </article>
+      }
+    </section>
+  } @else if (loading()) {
+    <p role="status">Loading sample profile…</p>
+  } @else {
+    <div class="not-found">
+      <h1 id="profile-heading">Profile not found</h1>
+      <p>This sample profile may no longer be available.</p>
+      <a mat-flat-button routerLink="/browse">Browse profiles</a>
+    </div>
+  }
+</section>

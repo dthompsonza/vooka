@@ -1,17 +1,35 @@
-import { Component } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
-import { CLASSIFIED_ITEMS } from '../../classified-items';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
+import { HomeData, MassageClassification, MockVookaApi } from '../../data/mock-vooka-api';
 
 @Component({
-  imports: [MatCardModule],
+  imports: [MatButtonModule, RouterLink],
   selector: 'app-home',
   styleUrl: './home.scss',
   templateUrl: './home.html',
 })
-export class HomePage {
-  protected readonly items = CLASSIFIED_ITEMS;
+export class HomePage implements OnInit {
+  private readonly api = inject(MockVookaApi);
 
-  protected imageUrl(imageId: string, width: 400 | 800): string {
-    return `https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=${width}&q=85`;
+  protected readonly data = signal<HomeData | undefined>(undefined);
+  private readonly expandedCategories = new Set<MassageClassification>(['Massage']);
+
+  ngOnInit(): void {
+    this.api.getHomeData().then((data) => {
+      this.data.set(data);
+    });
+  }
+
+  protected toggleCategory(category: MassageClassification): void {
+    if (this.expandedCategories.has(category)) {
+      this.expandedCategories.delete(category);
+    } else {
+      this.expandedCategories.add(category);
+    }
+  }
+
+  protected isExpanded(category: MassageClassification): boolean {
+    return this.expandedCategories.has(category);
   }
 }

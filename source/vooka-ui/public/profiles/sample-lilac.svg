@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#e7dff0"/><stop offset="1" stop-color="#aa96bd"/></linearGradient>
+    <linearGradient id="top" x2="0" y2="1"><stop stop-color="#645b76"/><stop offset="1" stop-color="#393745"/></linearGradient>
+  </defs>
+  <rect width="480" height="480" fill="url(#bg)"/>
+  <circle cx="96" cy="114" r="58" fill="#fff" opacity=".26"/>
+  <path d="M78 480c17-106 68-157 162-157s145 51 162 157" fill="url(#top)"/>
+  <path d="M166 181c0-67 31-109 74-109 48 0 74 42 74 109v44c0 64-31 105-74 105s-74-41-74-105z" fill="#966b58"/>
+  <path d="M157 175c2-80 30-129 87-129 58 0 86 43 81 129-16-18-24-41-27-67-36 37-77 56-141 67z" fill="#27262c"/>
+  <path d="M184 260c17 17 36 25 56 25s39-8 56-25c-4 48-23 74-56 74s-52-26-56-74z" fill="#b77f68"/>
+  <path d="M204 213h8m52 0h8" stroke="#392e31" stroke-width="7" stroke-linecap="round"/>
+  <path d="M224 259c9 7 20 7 30 0" fill="none" stroke="#68463f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M160 480c11-88 30-130 80-130s69 42 80 130" fill="#d0c3dd" opacity=".38"/>
+</svg>

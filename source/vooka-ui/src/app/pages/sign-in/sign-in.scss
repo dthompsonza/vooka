@@ -1,0 +1,50 @@
+.sign-in-page {
+  display: grid;
+  min-height: 65vh;
+  place-items: center;
+  padding: 36px 16px 72px;
+}
+
+.sign-in-card {
+  width: min(100%, 520px);
+  padding: clamp(28px, 6vw, 52px);
+  border: 1px solid #eee3eb;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 35px rgb(75 44 66 / 6%);
+  text-align: center;
+}
+
+.eyebrow {
+  color: #a64c75;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+h1 {
+  margin: 10px 0;
+  color: #33283b;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  letter-spacing: -0.04em;
+}
+
+.sign-in-card > p:not(.eyebrow, .demo-message) {
+  margin: 0 auto 24px;
+  color: #6a606c;
+  line-height: 1.6;
+}
+
+.sign-in-card button {
+  min-width: 220px;
+}
+
+.demo-message {
+  margin: 20px 0 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8edf3;
+  color: #714b63;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}

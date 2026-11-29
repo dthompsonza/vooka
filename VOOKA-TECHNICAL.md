@@ -9,8 +9,11 @@ This document defines the application and backend architecture, APIs, data platf
   begins.
 - Use HTML5.
 - Use Angular Material 22.2.6 (Google Material Design implementation) with a
-  custom pastel pink/blue theme. The exact palette and contrast-checked tokens
-  are pending the visual review.
+  custom pastel pink/blue theme. Angular Material components are the default
+  implementation for standard controls and surfaces; custom styling is limited
+  to presentation and branding needs that Material components cannot express
+  cleanly. The exact palette and contrast-checked tokens are pending the visual
+  review.
 - Use Angular standalone components, Angular Router for the Home, Browse,
   About,
   sign-in, account, profile-management, legal, review, and profile-detail
@@ -19,6 +22,19 @@ This document defines the application and backend architecture, APIs, data platf
   the mobile-first visual review.
 - Keep the initial implementation simple and easy to extend with additional
   features later.
+- For the initial UI prototype, implement backend-facing behavior behind
+  typed Angular services with in-memory mock implementations and representative
+  fixture data. Do not make network/API, authentication, or browser-geolocation
+  calls in mock mode. Keep interactions local to the running app and display a
+  persistent, clearly visible demo-mode notice so sample profiles and locations
+  cannot be mistaken for live results. Replace the mock implementations with
+  real integrations only when their contracts and credentials are available.
+- The first UI pass covers NearMe discovery, GPS-independent Browse, public
+  profile details, About, and demo-only sign-in and therapist entry screens.
+  Fixture interactions include expanding categories, choosing a province,
+  city/place, and grouped suburb, filtering/sorting Browse results, and viewing
+  sample reviews. Account/profile management, provider registration workflows,
+  legal pages, and write/edit review flows remain future UI work.
 
 ## Proposed client NodeService design
 
