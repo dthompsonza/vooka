@@ -10,7 +10,7 @@
 
 .eyebrow {
   margin: 0 0 8px;
-  color: #a64c75;
+  color: #fff;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -25,13 +25,13 @@ p {
 
 h1 {
   margin-bottom: 10px;
-  color: #33283b;
+  color: #673ead;
   font-size: clamp(1.9rem, 5vw, 2.8rem);
   letter-spacing: -0.04em;
 }
 
 .browse-heading > p:last-child {
-  color: #6a606c;
+  color: #fff;
 }
 
 .browse-filters {
@@ -41,31 +41,31 @@ h1 {
   gap: 4px;
   margin-bottom: 34px;
   padding: 6px 10px;
-  border: 1px solid #ecdee7;
+  border: 1px solid #343434;
   border-radius: 12px;
-  background: #fff;
+  background: #171717;
   flex-wrap: wrap;
 }
 
 .browse-filters button {
-  color: #6f4a61;
+  color: #fff;
   font-size: 0.86rem;
 }
 
 .browse-filters .current-filter {
-  background: #f7e9f0;
-  color: #783c60;
+  background: #274a73;
+  color: #fff;
   font-weight: 600;
 }
 
 .filter-divider {
-  color: #aa99a7;
+  color: #fff;
 }
 
 .selection-section h2,
 .results-section h2 {
   margin-bottom: 18px;
-  color: #403440;
+  color: #673ead;
   font-size: 1.3rem;
 }
 
@@ -81,15 +81,15 @@ h1 {
   align-items: center;
   justify-content: space-between;
   padding: 0 18px;
-  border-color: #e8dce5;
+  border-color: #343434;
   border-radius: 12px;
-  background: #fff;
-  color: #493b48;
+  background: #171717;
+  color: #fff;
   text-align: left;
 }
 
 .choice-arrow {
-  color: #98617d;
+  color: #fff;
   font-size: 1.5rem;
 }
 
@@ -99,7 +99,7 @@ h1 {
 
 .area-group h3 {
   margin-bottom: 10px;
-  color: #71566a;
+  color: #673ead;
   font-size: 0.95rem;
 }
 
@@ -126,9 +126,9 @@ h1 {
 
 .desktop-results {
   overflow: hidden;
-  border: 1px solid #eadfe7;
+  border: 1px solid #343434;
   border-radius: 14px;
-  background: #fff;
+  background: #111;
 }
 
 table {
@@ -140,18 +140,18 @@ table {
 th,
 td {
   padding: 15px 18px;
-  border-bottom: 1px solid #f0e9ee;
+  border-bottom: 1px solid #343434;
 }
 
 th {
-  background: #f9f2f6;
-  color: #685768;
+  background: #1b1b1b;
+  color: #fff;
   font-size: 0.78rem;
   font-weight: 700;
 }
 
 td {
-  color: #504653;
+  color: #fff;
   font-size: 0.9rem;
 }
 
@@ -160,13 +160,13 @@ tbody tr:last-child td {
 }
 
 td a {
-  color: #74435f;
+  color: #fff;
   font-weight: 600;
   text-decoration: none;
 }
 
 .gender-symbol {
-  color: #79506b;
+  color: #fff;
   font-size: 1.15rem;
 }
 
@@ -177,14 +177,14 @@ td a {
 .empty-state {
   padding: 30px;
   border-radius: 14px;
-  background: #f8f1f5;
-  color: #645765;
+  background: #171717;
+  color: #fff;
   text-align: center;
 }
 
 .empty-state h3 {
   margin-bottom: 8px;
-  color: #493947;
+  color: #673ead;
 }
 
 .empty-state p {
@@ -220,10 +220,10 @@ td a {
     align-items: center;
     gap: 12px;
     padding: 10px;
-    border: 1px solid #eadfe7;
+    border: 1px solid #343434;
     border-radius: 12px;
-    background: #fff;
-    color: #463a45;
+    background: #171717;
+    color: #fff;
     text-decoration: none;
   }
 
@@ -249,7 +249,7 @@ td a {
 
   .mobile-result-copy span,
   .mobile-distance {
-    color: #756a76;
+    color: #fff;
     font-size: 0.75rem;
   }
 }

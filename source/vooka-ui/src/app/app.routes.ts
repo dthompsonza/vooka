@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { HomePage } from './pages/home/home';
 
 export const routes: Routes = [
-  { path: '', component: HomePage, title: 'VOOKA | Find a massage profile near you' },
+  { path: '', component: HomePage, title: 'VOOKA | Massage profiles' },
   {
     path: 'browse',
     loadComponent: () => import('./pages/browse/browse').then((page) => page.BrowsePage),

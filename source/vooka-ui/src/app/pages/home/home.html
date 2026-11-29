@@ -1,22 +1,14 @@
-<section class="discovery-page" aria-labelledby="discovery-heading">
-  <div class="hero">
-    <p class="eyebrow">MASSAGE, ON YOUR TERMS</p>
-    <h1 id="discovery-heading">Find a massage profile near you</h1>
-    <p class="hero-copy">
-      Explore local providers and find the kind of care that feels right for you.
-    </p>
-
-    @if (data(); as homeData) {
-      <div class="location-card">
-        <span class="location-mark" aria-hidden="true">⌖</span>
-        <span class="location-label">
-          <span class="location-caption">Sample search area</span>
-          <strong>{{ homeData.sampleLocation }}</strong>
-        </span>
-        <a mat-button routerLink="/browse">Choose an area</a>
-      </div>
-    }
-  </div>
+<section class="discovery-page" aria-label="Discover massage profiles">
+  @if (data(); as homeData) {
+    <div class="location-card">
+      <span class="location-mark" aria-hidden="true">⌖</span>
+      <span class="location-label">
+        <span class="location-caption">Sample search area</span>
+        <strong>{{ homeData.sampleLocation }}</strong>
+      </span>
+      <a mat-button routerLink="/browse">Choose an area</a>
+    </div>
+  }
 
   @if (data(); as homeData) {
     <section class="category-list" aria-label="Massage categories">
@@ -31,11 +23,19 @@
             [class.category-sports]="category.id === 'Sports'"
             [attr.aria-expanded]="isExpanded(category.id)"
             (click)="toggleCategory(category.id)"
+            (pointerenter)="handlePointerEnter($event)"
           >
-            <span class="category-title">{{ category.id }}</span>
-            <span class="category-count">{{ category.profiles.length }} profiles</span>
-            <span class="category-chevron" aria-hidden="true">
-              {{ isExpanded(category.id) ? '−' : '+' }}
+            <span class="category-content">
+              <span class="category-title">{{ category.id }}</span>
+              <span
+                class="category-count"
+                [attr.aria-label]="category.profiles.length + ' profiles'"
+              >
+                {{ category.profiles.length }}
+              </span>
+              <span class="category-chevron" aria-hidden="true">
+                {{ isExpanded(category.id) ? '−' : '+' }}
+              </span>
             </span>
           </button>
 
@@ -46,13 +46,21 @@
                   class="profile-tile"
                   [routerLink]="['/profiles', profile.id]"
                   [attr.aria-label]="'View ' + profile.name + '’s profile'"
+                  (pointerenter)="handlePointerEnter($event)"
                 >
                   <img
                     [src]="profile.photoUrl"
                     [alt]="'Illustration for sample profile ' + profile.name"
                   />
                   <span class="tile-scrim"></span>
-                  <span class="profile-tagline">{{ profile.tagline }}</span>
+                  <span
+                    class="profile-tagline"
+                    [class.tagline-fading]="taglinesFading()"
+                    [class.tagline-revealing]="taglinesRevealing()"
+                    [style.--tagline-fade-duration]="getTaglineFadeDuration(profile.id) + 'ms'"
+                  >
+                    {{ profile.tagline }}
+                  </span>
                   <span class="profile-name">{{ profile.name }}</span>
                 </a>
               } @empty {

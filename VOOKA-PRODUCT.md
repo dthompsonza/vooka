@@ -114,8 +114,9 @@ This document defines the product scope, navigation, user and therapist journeys
 - The About page should explain that VOOKA helps users discover nearby massage
   profiles through location-based search. Do not imply that actual GPS access
   is implemented unless it is available in the running product.
-- Home intro: “Find a massage profile near you” with supporting copy focused on
-  discovering massage providers nearby.
+- Home discovery intro: Do not display an eyebrow, promotional heading, or
+  supporting marketing paragraph above the discovery controls. Keep the page
+  focused on the location control and categorized profile results.
 - About copy: VOOKA helps people discover massage profiles near their chosen
   location. If the running preview still uses sample data or does not access
   device location, state that clearly.

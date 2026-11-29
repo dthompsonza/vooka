@@ -8,15 +8,15 @@
 .sign-in-card {
   width: min(100%, 520px);
   padding: clamp(28px, 6vw, 52px);
-  border: 1px solid #eee3eb;
+  border: 1px solid #343434;
   border-radius: 20px;
-  background: #fff;
+  background: #111;
   box-shadow: 0 12px 35px rgb(75 44 66 / 6%);
   text-align: center;
 }
 
 .eyebrow {
-  color: #a64c75;
+  color: #fff;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -24,14 +24,14 @@
 
 h1 {
   margin: 10px 0;
-  color: #33283b;
+  color: #673ead;
   font-size: clamp(1.8rem, 5vw, 2.4rem);
   letter-spacing: -0.04em;
 }
 
 .sign-in-card > p:not(.eyebrow, .demo-message) {
   margin: 0 auto 24px;
-  color: #6a606c;
+  color: #fff;
   line-height: 1.6;
 }
 
@@ -43,8 +43,8 @@ h1 {
   margin: 20px 0 0;
   padding: 12px;
   border-radius: 10px;
-  background: #f8edf3;
-  color: #714b63;
+  background: #171717;
+  color: #fff;
   font-size: 0.82rem;
   line-height: 1.5;
 }

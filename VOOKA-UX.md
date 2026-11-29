@@ -8,12 +8,27 @@ This document defines the user experience, visual system, responsive behavior, a
   standard UI, including toolbars, menus, buttons, icon buttons, cards or
   surfaces, lists, form fields, selects, checkboxes, dialogs, snackbars, and
   progress indicators.
-- Apply a custom Material theme built on the product's pastel pink and blue
-  palette. Prefer theme tokens and Material component variants over bespoke
+- Apply a custom Material theme on a black application background using muted
+  primary colors: restrained blue, red, green, and other primary-derived
+  accent colors rather than pastel or saturated-neon treatments. Prefer theme
+  tokens and Material component variants over bespoke
   replacements for standard controls. Do not imitate a competing design system
   or add a separate component framework.
-- Keep exact colors and theme roles open for visual review; propose
-  mobile-first design directions before choosing final color tokens.
+- Use `#673ead` for major page and section headings. Use white for all other
+  text throughout the pages, including body copy, labels, links, and status
+  text, while preserving the separately specified category-label treatment.
+- Keep page panels, cards, and form surfaces dark charcoal against the black
+  app background so white text remains legible; do not retain white card
+  backgrounds beneath white text.
+- Use slightly beveled/softly chamfered corners across cards, surfaces,
+  controls, category bars, and badges. Target an approximately 8px corner
+  radius for larger surfaces and a proportionally smaller radius for compact
+  controls and badges. Avoid pill-shaped surfaces and highly rounded/capsule
+  treatments. Profile tiles are square, with no border or rounded/beveled
+  corners.
+- Maintain accessible contrast against the black background. Exact shade,
+  contrast, and final theme-token values remain implementation decisions
+  subject to visual review.
 - In the initial UI prototype, show a persistent demo-mode notice wherever
   mock data is presented. Clearly identify sample locations and profiles as
   examples; do not imply that device location, sign-in, or live backend data is
@@ -21,15 +36,47 @@ This document defines the user experience, visual system, responsive behavior, a
 - Design mobile-first, then enhance the layout for tablets and desktop.
   Maintain accessible contrast, readable type, and touch-friendly controls.
 - Each profile is an image-led tile with its tagline overlaid on the image.
-  Tiles have no borders, padding, or gaps between them.
-- Keep each tagline within its image tile's bounding box; wrap or clamp text as
-  needed. Maintain legibility over both light and dark image backgrounds.
+  Profile tiles in a category grid have no borders or gaps between adjacent
+  tiles. The surrounding grid grouping has 12px to 16px of internal padding
+  on each side.
+- Keep each tagline within its image tile's bounding box; wrap or clamp text
+  as needed. Use smaller promotional tagline text (approximately
+  `clamp(0.7rem, 1.8vw, 0.8rem)`) and maintain legibility over both light and
+  dark image backgrounds. Profile names remain visible.
+- Initially show promotional taglines on profile tiles. Start or restart a
+  10-second inactivity timer on any page click or scroll. After 10 seconds
+  without either event, fade all rendered profile taglines to invisible over
+  an independently chosen duration for each profile, randomly selected once
+  when that profile is rendered from 3.5 to 7.5 seconds. Any click or scroll
+  during the timer or fade restores all taglines over 300ms and restarts the
+  timer. On desktop, hovering over any profile tile or category heading also
+  restores all taglines over 300ms and restarts the timer. Repeat this
+  reveal-then-fade cycle while the page remains open. Keep tagline text in the
+  accessibility tree; the visibility effect is visual only.
 - Display categories as full-width colored bars on small screens and within a
-  centered 800px-wide area on larger screens. Each category has a distinct
-  solid background, bold left-aligned category name, and right-aligned profile
-  count.
+  centered 800px-wide area on larger screens. Each category has a distinct,
+  slightly brighter and more vibrant muted-primary background. Use blue
+  `#789fc1`, muted red `#c47d77`, green `#81ad8d`, and purple `#a18dbc` as the
+  category colors. In each category bar, keep the bold category name left
+  aligned in white at approximately 1.15rem with a subtle dark-gray text
+  shadow and no text outline. Style the number-only profile-count badge with
+  the same bold white text and subtle dark-gray shadow. Keep it right aligned
+  on the same horizontal row, with the expand/collapse control at the far
+  right. These elements must not center or wrap beneath one another at narrow
+  widths. Category bars use the shared slightly beveled corner treatment.
+- Make the expand/collapse icon clearly legible at a glance, using a glyph of
+  at least 24px inside a distinct, button-like 36px beveled control with a
+  darker surface and visible border. It remains part of the category row's
+  existing accessible toggle rather than a nested button. Keep the category
+  bar's full touch target at least 44px high.
 - Expanding a category inserts its profiles directly beneath that category
   bar, before the next category bar. Multiple categories may remain expanded.
+- Add 12px to 16px of padding around each expanded profile grouping. Adjacent
+  profile tiles remain flush with no gap between them.
+- On the discovery page, do not show the eyebrow text `MASSAGE, ON YOUR TERMS`,
+  the heading `Find a massage profile near you`, or its supporting
+  `Explore local providers...` introduction. Keep the discovery page focused
+  on the location control and category/profile content.
 - Keep the presentation focused on profile images and overlaid taglines; show
   additional information on a separate profile-detail view.
 
@@ -132,6 +179,7 @@ This document defines the user experience, visual system, responsive behavior, a
 
 ## Open experience and visual decisions
 
-- Review mobile-first pastel pink/blue visual directions and settle exact colors, contrast, and design tokens.
+- Review final theme shades and contrast, including the specified heading and
+  body-text colors.
 - Define validation and user feedback for malformed `stateString` values.
 - Decide new-profile operating-hours defaults, schedule timezone, and how absence boundaries align with 30-minute intervals.

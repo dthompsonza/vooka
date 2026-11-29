@@ -1,16 +1,17 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: #fcf8fa;
+  background: #090909;
+  color: #fff;
 }
 
 .site-toolbar {
   min-height: 72px;
   height: auto;
   padding: 0 clamp(16px, 4vw, 48px);
-  color: #3a2a37;
-  background: #fff;
-  box-shadow: 0 2px 14px rgb(68 43 62 / 7%);
+  color: #fff;
+  background: #111;
+  border-bottom: 1px solid #292929;
 }
 
 .toolbar-content {
@@ -24,7 +25,7 @@
 .brand {
   display: flex;
   flex-direction: column;
-  color: #59374c;
+  color: #fff;
   line-height: 1.15;
   text-decoration: none;
 }
@@ -37,7 +38,7 @@
 
 .brand-tagline {
   margin-top: 3px;
-  color: #746772;
+  color: #fff;
   font-size: 0.7rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -51,13 +52,14 @@
 
 .desktop-nav a,
 .auth-link {
-  color: #53434f;
+  color: #fff;
   font-weight: 500;
 }
 
 .desktop-nav .active-link {
-  color: #923f6a;
-  background: #f8e9f0;
+  color: #fff;
+  background: #274a73;
+  border-radius: 8px;
 }
 
 .toolbar-spacer {
@@ -65,12 +67,13 @@
 }
 
 .auth-link {
-  border-radius: 999px;
+  border-radius: 8px;
+  border: 1px solid #3a3a3a;
 }
 
 .mobile-menu {
   display: none;
-  color: #59374c;
+  color: #fff;
 }
 
 .menu-glyph {
@@ -90,6 +93,12 @@ main {
   min-height: calc(100vh - 190px);
 }
 
+.category-bar .mdc-button__label {
+  display: flex;
+  width: 100%;
+  align-items: center;
+}
+
 .demo-notice {
   display: flex;
   min-height: 36px;
@@ -97,23 +106,24 @@ main {
   justify-content: center;
   gap: 9px;
   padding: 7px 16px;
-  background: #f8edf3;
-  color: #624858;
+  background: #171717;
+  border-bottom: 1px solid #292929;
+  color: #fff;
   font-size: 0.78rem;
   line-height: 1.35;
   text-align: center;
 }
 
 .demo-notice strong {
-  color: #853d64;
+  color: #fff;
 }
 
 .demo-dot {
   width: 7px;
   height: 7px;
   flex: 0 0 auto;
-  border-radius: 50%;
-  background: #b45982;
+  border-radius: 8px;
+  background: #708ea8;
 }
 
 .site-footer {
@@ -123,14 +133,14 @@ main {
   justify-content: center;
   gap: 10px 24px;
   padding: 20px 24px;
-  border-top: 1px solid #eee5eb;
-  color: #766b76;
+  border-top: 1px solid #292929;
+  color: #fff;
   font-size: 0.82rem;
   flex-wrap: wrap;
 }
 
 .site-footer a {
-  color: #7b4663;
+  color: #fff;
   font-weight: 600;
   text-decoration: none;
 }
