@@ -160,6 +160,10 @@ This document defines the application and backend architecture, APIs, data platf
   the profile with consent. Optimize images before upload; Supabase
   transformations require a paid plan, so do not depend on them for the
   free-tier design.
+- In the temporary mock-data UI, load generic provider images from stable,
+  uniquely seeded `picsum.photos` URLs using opaque demo-only seed values.
+  Reuse each mock profile's image URL across views. Do not use Picsum for
+  published/real provider photos; use the consented, VOOKA-managed image flow.
 - Start both hosted Supabase projects and Cloudflare services on their Free
   plans, using free allowances wherever practical and accepting documented
   limits for the initial launch. Pricing/limits below were checked against

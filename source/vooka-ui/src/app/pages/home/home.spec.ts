@@ -41,6 +41,30 @@ describe('HomePage', () => {
     ).toBe(true);
   });
 
+  it('uses a distinct stable Picsum image URL for every mock profile', async () => {
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const categories = Array.from(
+      fixture.nativeElement.querySelectorAll('.category-bar') as NodeListOf<HTMLButtonElement>,
+    );
+    categories.slice(1).forEach((category) => category.click());
+    categories[0].click();
+    fixture.detectChanges();
+
+    const imageUrls = Array.from(
+      fixture.nativeElement.querySelectorAll('.profile-tile img') as NodeListOf<HTMLImageElement>,
+    ).map((image) => image.getAttribute('src'));
+
+    expect(imageUrls).toHaveLength(7);
+    expect(imageUrls.every((url) => url?.startsWith('https://picsum.photos/seed/vooka-demo-'))).toBe(
+      true,
+    );
+    expect(new Set(imageUrls).size).toBe(imageUrls.length);
+  });
+
   it('fades profile taglines after inactivity and restores them on click or scroll', async () => {
     vi.useFakeTimers();
     const fixture = TestBed.createComponent(HomePage);

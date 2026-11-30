@@ -26,6 +26,11 @@ This document defines privacy, consent, legal, and personal-data handling requir
   map/geocoding provider before selecting production settings. Exact location
   precision, collection, retention, and whether it is persisted remain open
   decisions.
+- Temporary demo images loaded from Picsum are external requests and disclose
+  normal connection metadata (such as the visitor's IP address) to that
+  provider. Use only opaque demo seed values in those URLs and replace the
+  external image source with approved VOOKA-managed profile images before
+  production launch.
 - Google Analytics 4 is the only planned site analytics product. Do not send
   personal/account/profile information or precise location in analytics
   events. Define the consent mode, event plan, and Dev-versus-Production

@@ -39,6 +39,11 @@ This document defines the user experience, visual system, responsive behavior, a
   Profile tiles in a category grid have no borders or gaps between adjacent
   tiles. The surrounding grid grouping has 12px to 16px of internal padding
   on each side.
+- Use stable, seeded `picsum.photos` images for mock provider profiles only.
+  Give each mock profile an opaque, unique seed and reuse its image in
+  discovery, Browse, and profile-detail views. These generic sample photos are
+  not representations of real providers; replace them with owner-approved
+  profile images before production use.
 - Keep each tagline within its image tile's bounding box; wrap or clamp text
   as needed. Use smaller promotional tagline text (approximately
   `clamp(0.7rem, 1.8vw, 0.8rem)`) and maintain legibility over both light and

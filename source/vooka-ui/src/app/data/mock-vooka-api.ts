@@ -60,7 +60,7 @@ const profiles: ProviderProfile[] = [
     tagline: 'A slower moment, just for you',
     description:
       'A calm, welcoming space for restorative massage and a little breathing room in a busy week.',
-    photoUrl: '/profiles/sample-rose.svg',
+    photoUrl: 'https://picsum.photos/seed/vooka-demo-01/800/800',
     rating: 4.9,
     reviewCount: 18,
     massageAreas: ['Head', 'Shoulders', 'Back', 'Arms', 'Legs', 'Feet'],
@@ -79,7 +79,7 @@ const profiles: ProviderProfile[] = [
     tagline: 'Find your balance',
     description:
       'Relaxation-focused treatments in a quiet studio, with time to settle in and feel at ease.',
-    photoUrl: '/profiles/sample-blue.svg',
+    photoUrl: 'https://picsum.photos/seed/vooka-demo-02/800/800',
     rating: 4.8,
     reviewCount: 12,
     massageAreas: ['Neck', 'Shoulders', 'Back', 'Hands', 'Legs'],
@@ -98,7 +98,7 @@ const profiles: ProviderProfile[] = [
     tagline: 'Restore, reset, renew',
     description:
       'Personalised massage sessions designed around what helps you feel rested and restored.',
-    photoUrl: '/profiles/sample-peach.svg',
+    photoUrl: 'https://picsum.photos/seed/vooka-demo-03/800/800',
     rating: 5.0,
     reviewCount: 9,
     massageAreas: ['Head', 'Neck', 'Shoulders', 'Back', 'Legs'],
@@ -117,7 +117,7 @@ const profiles: ProviderProfile[] = [
     tagline: 'A mindful, relaxed escape',
     description:
       'A private, respectful space focused on relaxation, clear boundaries, and a mindful experience.',
-    photoUrl: '/profiles/sample-lilac.svg',
+    photoUrl: 'https://picsum.photos/seed/vooka-demo-04/800/800',
     rating: 4.7,
     reviewCount: 7,
     massageAreas: ['Head', 'Shoulders', 'Arms', 'Back', 'Legs'],
@@ -136,7 +136,7 @@ const profiles: ProviderProfile[] = [
     tagline: 'Move well. Feel good.',
     description:
       'Sports and recovery massage with a practical, movement-aware approach to your session.',
-    photoUrl: '/profiles/sample-green.svg',
+    photoUrl: 'https://picsum.photos/seed/vooka-demo-05/800/800',
     rating: 4.9,
     reviewCount: 21,
     massageAreas: ['Shoulders', 'Arms', 'Back', 'Legs', 'Feet'],
@@ -155,7 +155,7 @@ const profiles: ProviderProfile[] = [
     tagline: 'Recovery for the way you move',
     description:
       'A practical recovery session focused on helping active people feel ready to move again.',
-    photoUrl: '/profiles/sample-blue.svg',
+    photoUrl: 'https://picsum.photos/seed/vooka-demo-06/800/800',
     rating: 4.8,
     reviewCount: 6,
     massageAreas: ['Shoulders', 'Arms', 'Back', 'Legs', 'Feet'],
@@ -173,7 +173,7 @@ const profiles: ProviderProfile[] = [
     distanceKm: 5.3,
     tagline: 'Space to reconnect',
     description: 'A gentle, grounded practice with a focus on relaxation and whole-body wellbeing.',
-    photoUrl: '/profiles/sample-sky.svg',
+    photoUrl: 'https://picsum.photos/seed/vooka-demo-07/800/800',
     rating: 4.8,
     reviewCount: 11,
     massageAreas: ['Head', 'Neck', 'Shoulders', 'Back', 'Hands'],
