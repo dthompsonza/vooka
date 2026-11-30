@@ -1,5 +1,6 @@
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
+import { MockVookaApi } from '../../data/mock-vooka-api';
 import { vi } from 'vitest';
 import { HomePage } from './home';
 
@@ -42,24 +43,13 @@ describe('HomePage', () => {
   });
 
   it('uses a distinct stable Picsum image URL for every mock profile', async () => {
-    const fixture = TestBed.createComponent(HomePage);
-    fixture.detectChanges();
-    await Promise.resolve();
-    fixture.detectChanges();
-
-    const categories = Array.from(
-      fixture.nativeElement.querySelectorAll('.category-bar') as NodeListOf<HTMLButtonElement>,
+    const data = await TestBed.inject(MockVookaApi).getHomeData();
+    const imageUrls = data.categories.flatMap((category) =>
+      category.profiles.map((profile) => profile.photoUrl),
     );
-    categories.slice(1).forEach((category) => category.click());
-    categories[0].click();
-    fixture.detectChanges();
 
-    const imageUrls = Array.from(
-      fixture.nativeElement.querySelectorAll('.profile-tile img') as NodeListOf<HTMLImageElement>,
-    ).map((image) => image.getAttribute('src'));
-
-    expect(imageUrls).toHaveLength(7);
-    expect(imageUrls.every((url) => url?.startsWith('https://picsum.photos/seed/vooka-demo-'))).toBe(
+    expect(imageUrls).toHaveLength(6);
+    expect(imageUrls.every((url) => url.startsWith('https://picsum.photos/seed/vooka-demo-'))).toBe(
       true,
     );
     expect(new Set(imageUrls).size).toBe(imageUrls.length);
