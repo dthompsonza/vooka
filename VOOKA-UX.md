@@ -14,7 +14,7 @@ This document defines the user experience, visual system, responsive behavior, a
   tokens and Material component variants over bespoke
   replacements for standard controls. Do not imitate a competing design system
   or add a separate component framework.
-- Use `#673ead` for major page and section headings. Use white for all other
+- Use `#9b67f5` for major page and section headings. Use white for all other
   text throughout the pages, including body copy, labels, links, and status
   text, while preserving the separately specified category-label treatment.
 - Keep page panels, cards, and form surfaces dark charcoal against the black
@@ -26,6 +26,10 @@ This document defines the user experience, visual system, responsive behavior, a
   controls and badges. Avoid pill-shaped surfaces and highly rounded/capsule
   treatments. Profile tiles are square, with no border or rounded/beveled
   corners.
+- Give all buttons, including Angular Material text, outlined, filled, and icon
+  buttons, a more squared shape with a maximum 4px corner radius. Preserve
+  their current size and touch targets; this change affects button corners,
+  not the corner treatment for non-button surfaces.
 - Maintain accessible contrast against the black background. Exact shade,
   contrast, and final theme-token values remain implementation decisions
   subject to visual review.
