@@ -42,6 +42,27 @@ describe('HomePage', () => {
     ).toBe(true);
   });
 
+  it('uses the entire category header to toggle expansion without an icon', async () => {
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const header = fixture.nativeElement.querySelector('.category-bar') as HTMLButtonElement;
+    expect(header.querySelector('.category-chevron')).toBeNull();
+    expect(header.getAttribute('aria-expanded')).toBe('true');
+    expect(header.classList.contains('category-expanded')).toBe(true);
+
+    header.click();
+    fixture.detectChanges();
+    expect(header.getAttribute('aria-expanded')).toBe('false');
+    expect(header.classList.contains('category-expanded')).toBe(false);
+
+    header.click();
+    fixture.detectChanges();
+    expect(header.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('uses a distinct stable Picsum image URL for every mock profile', async () => {
     const data = await TestBed.inject(MockVookaApi).getHomeData();
     const imageUrls = data.categories.flatMap((category) =>

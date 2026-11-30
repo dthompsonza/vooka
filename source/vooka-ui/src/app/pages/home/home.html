@@ -21,6 +21,7 @@
             [class.category-sensual]="category.id === 'Sensual Massage'"
             [class.category-healing]="category.id === 'Healing/Spiritual'"
             [class.category-sports]="category.id === 'Sports'"
+            [class.category-expanded]="isExpanded(category.id)"
             [attr.aria-expanded]="isExpanded(category.id)"
             (click)="toggleCategory(category.id)"
             (pointerenter)="handlePointerEnter($event)"
@@ -32,9 +33,6 @@
                 [attr.aria-label]="category.profiles.length + ' profiles'"
               >
                 {{ category.profiles.length }}
-              </span>
-              <span class="category-chevron" aria-hidden="true">
-                {{ isExpanded(category.id) ? '−' : '+' }}
               </span>
             </span>
           </button>

@@ -66,18 +66,19 @@ This document defines the user experience, visual system, responsive behavior, a
   centered 800px-wide area on larger screens. Each category has a distinct,
   slightly brighter and more vibrant muted-primary background. Use blue
   `#789fc1`, muted red `#c47d77`, green `#81ad8d`, and purple `#a18dbc` as the
-  category colors. In each category bar, keep the bold category name left
-  aligned in white at approximately 1.15rem with a subtle dark-gray text
-  shadow and no text outline. Style the number-only profile-count badge with
-  the same bold white text and subtle dark-gray shadow. Keep it right aligned
-  on the same horizontal row, with the expand/collapse control at the far
-  right. These elements must not center or wrap beneath one another at narrow
-  widths. Category bars use the shared slightly beveled corner treatment.
-- Make the expand/collapse icon clearly legible at a glance, using a glyph of
-  at least 24px inside a distinct, button-like 36px beveled control with a
-  darker surface and visible border. It remains part of the category row's
-  existing accessible toggle rather than a nested button. Keep the category
-  bar's full touch target at least 44px high.
+  category colors. In each category bar, keep the bold category name flush
+  left within the bar's inner content area, in white at approximately 1.15rem
+  with a subtle dark-gray text shadow and no text outline. Style the
+  number-only profile-count badge with the same bold white text and subtle
+  dark-gray shadow, flush right within that same inner area. The header content
+  must span the full width so the title and count occupy opposite ends; neither
+  may be centered or wrap beneath the other at narrow widths. The entire
+  category header is the accessible expand/collapse control; do not show a plus,
+  chevron, or separate expand/collapse icon. On desktop devices with a mouse,
+  hovering over the category header shows a zoom-in cursor while its category
+  is collapsed and a zoom-out cursor while expanded. Apply these cursor states
+  only to the category header. Category bars use the shared slightly beveled
+  corner treatment and keep a full touch target at least 44px high.
 - Expanding a category inserts its profiles directly beneath that category
   bar, before the next category bar. Multiple categories may remain expanded.
 - Add 12px to 16px of padding around each expanded profile grouping. Adjacent
