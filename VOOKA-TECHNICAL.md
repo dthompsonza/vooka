@@ -149,9 +149,11 @@ This document defines the application and backend architecture, APIs, data platf
   authoritative; never expose or send a Supabase service-role key to the
   browser. Keep any privileged credentials in environment-specific Worker
   secrets.
-- Host the Angular static application on Cloudflare Pages. Run local Angular
-  development against the shared hosted Dev environment; a separate local
-  Supabase stack is not part of the initial workflow.
+- Temporarily host the Angular static application on GitHub Pages until the
+  planned Cloudflare infrastructure is ready. This is a throwaway publishing
+  path, not a change to the target Cloudflare Pages architecture. Run local
+  Angular development against the shared hosted Dev environment; a separate
+  local Supabase stack is not part of the initial workflow.
 - Store profile image objects in Cloudflare R2 and their metadata/ownership in
   Supabase. Use separate Dev and Production buckets. Keep unpublished uploads
   private and expose profile images only when their owning account publishes
@@ -230,6 +232,15 @@ This document defines the application and backend architecture, APIs, data platf
 
 ## Backend environments and deployment
 
+- Interim GitHub Pages publishing: add a repository workflow at
+  `.github/workflows/deploy-pages.yml` that runs for each commit pushed to
+  `main` (local commits publish after they are pushed). Run `npm ci`, the
+  Angular test suite, and a production build from `source/vooka-ui` with the
+  repository Pages base path `/vooka/`. Include an SPA `404.html` fallback and
+  deploy the generated static artifact with GitHub Pages Actions. Configure
+  the repository's Pages source as GitHub Actions. Grant only the Pages
+  deployment permissions required and use no secrets. Remove this temporary
+  workflow when the real Cloudflare deployment infrastructure is ready.
 - Maintain a shared hosted Supabase Dev project and a separate Supabase
   Production project. Local application development uses Dev; no local
   Supabase stack is required initially. Keep Dev and Production data, OAuth
@@ -241,11 +252,11 @@ This document defines the application and backend architecture, APIs, data platf
   functions, including creation of the `Nodes` table when absent. Keep Dev
   seed data separate from Production; node data is populated externally and
   is out of scope.
-- The GitHub Actions pipeline validates pull requests (including application
-  checks and migration validation), deploys an approved merge to Dev, and
-  runs Dev smoke checks. Promote the same reviewed commit to Production only
-  after a manual GitHub Environment approval. Apply migrations before the
-  corresponding application/API deployment.
+- The planned Cloudflare GitHub Actions pipeline validates pull requests
+  (including application checks and migration validation), deploys an approved
+  merge to Dev, and runs Dev smoke checks. Promote the same reviewed commit to
+  Production only after a manual GitHub Environment approval. Apply migrations
+  before the corresponding application/API deployment.
 - Build and deploy the Angular app to separate Cloudflare Pages Dev and
   Production targets; deploy separate Cloudflare Workers and configure
   environment-specific Supabase/R2 bindings. Use runtime environment
