@@ -66,13 +66,13 @@ This document defines the user experience, visual system, responsive behavior, a
   centered 800px-wide area on larger screens. Each category has a distinct,
   slightly brighter and more vibrant muted-primary background. Use blue
   `#789fc1`, muted red `#c47d77`, green `#81ad8d`, and purple `#a18dbc` as the
-  category colors. In each category bar, show the category description and
-  profile count as one continuous text field, formatted as
-  `Category description - ProfileCount`, for example `Massage - 5`. Left-align
-  the text always within the bar's inner content area. Use bold white text at
-  approximately 1.15rem with a subtle dark-gray text shadow and no text outline.
-  Do not use a separate profile-count badge or place the title and count at
-  opposite ends. The text may wrap naturally at narrow widths if it cannot fit,
+  category colors. In each category bar, show the category description as the
+  left-aligned title, formatted as `Category description`. Place a small circular
+  badge on the right edge for the profile count, with a minimum 28px by 28px
+  target. Use a translucent dark background, a thin white border, bold white text,
+  and no text shadow. During mock or loading states, the badge may display `0`
+  until the real count is available. The title may wrap naturally at narrow widths
+  if it cannot fit,
   and the bar must retain the full touch target at least 44px high. The entire
   category header is the accessible expand/collapse control; do not show a plus,
   chevron, or separate expand/collapse icon. On desktop devices with a mouse,

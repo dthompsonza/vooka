@@ -27,7 +27,10 @@
             (pointerenter)="handlePointerEnter($event)"
           >
             <span class="category-label">
-              {{ category.id }} - {{ category.profiles.length }}
+              <span>{{ category.id }}</span>
+              <span class="category-badge" [attr.aria-label]="category.profiles.length + ' profiles'">
+                {{ category.profiles.length }}
+              </span>
             </span>
           </button>
 
