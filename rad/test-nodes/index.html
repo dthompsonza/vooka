@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VOOKA Node Algorithm Test</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #20232a;
+        background: #f3f5f8;
+      }
+
+      body {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+      }
+
+      p {
+        margin: 0 0 16px;
+        color: #555d6a;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      button {
+        min-height: 42px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 6px;
+        background: #315d91;
+        color: white;
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        background: #8993a0;
+        cursor: not-allowed;
+      }
+
+      #map {
+        height: min(62vh, 620px);
+        min-height: 360px;
+        border: 1px solid #c9ced6;
+        border-radius: 8px;
+      }
+
+      h2 {
+        margin: 24px 0 10px;
+        font-size: 1.2rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid #d5d9df;
+        border-radius: 8px;
+        background: white;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+      }
+
+      th,
+      td {
+        padding: 11px 12px;
+        border-bottom: 1px solid #e6e8ec;
+        text-align: left;
+      }
+
+      th {
+        background: #e9edf3;
+        font-size: 0.88rem;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .point-marker {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border: 2px solid white;
+        border-radius: 50%;
+        background: #d33a32;
+        box-shadow: 0 1px 5px #0008;
+        color: white;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 16px;
+        }
+
+        #map {
+          min-height: 320px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>VOOKA Node Algorithm Test</h1>
+      <p>
+        Generate five random GPS points in the configured bounding box, inspect
+        their two nearest grid nodes, then export a fixture for the .NET verifier.
+      </p>
+
+      <div class="actions">
+        <button id="generate" type="button">Generate 5 points</button>
+        <button id="download" type="button" disabled>Download JSON</button>
+      </div>
+
+      <div id="map" aria-label="Map showing the bounding box and generated points"></div>
+
+      <h2>Generated points and nearest nodes</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Point</th>
+              <th>GPS location</th>
+              <th>Closest node</th>
+              <th>Distance (km)</th>
+              <th>Second closest node</th>
+              <th>Distance (km)</th>
+            </tr>
+          </thead>
+          <tbody id="results">
+            <tr>
+              <td colspan="6">Generate points to see the results.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+      "use strict";
+
+      const BOUNDARY = Object.freeze({
+        northLatitude: -22.05,
+        southLatitude: -34.85,
+        westLongitude: 16.24,
+        eastLongitude: 33.04,
+      });
+      const GRID_SPACING_KM = 5;
+      const EARTH_RADIUS_KM = 6371;
+      const ALGORITHM_VERSION = "za-grid-5km-v1";
+
+      const map = L.map("map");
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
+      }).addTo(map);
+
+      const mapBounds = [
+        [BOUNDARY.southLatitude, BOUNDARY.westLongitude],
+        [BOUNDARY.northLatitude, BOUNDARY.eastLongitude],
+      ];
+      L.rectangle(mapBounds, {
+        color: "#315d91",
+        weight: 2,
+        fillOpacity: 0.04,
+      }).addTo(map);
+      map.fitBounds(mapBounds);
+
+      const markerLayer = L.layerGroup().addTo(map);
+      const resultsBody = document.getElementById("results");
+      const downloadButton = document.getElementById("download");
+      let currentDataset = null;
+
+      function generateNodes() {
+        const latitudeStep = GRID_SPACING_KM / 111;
+        const longitudeStep =
+          GRID_SPACING_KM /
+          (111 * Math.cos((BOUNDARY.northLatitude * Math.PI) / 180));
+        const rowCount =
+          Math.floor(
+            (BOUNDARY.northLatitude - BOUNDARY.southLatitude) / latitudeStep,
+          ) + 1;
+        const columnCount =
+          Math.floor(
+            (BOUNDARY.eastLongitude - BOUNDARY.westLongitude) / longitudeStep,
+          ) + 1;
+        const nodes = [];
+
+        for (let row = 0; row < rowCount; row += 1) {
+          const latitude = BOUNDARY.northLatitude - row * latitudeStep;
+          for (let column = 0; column < columnCount; column += 1) {
+            const longitude = BOUNDARY.westLongitude + column * longitudeStep;
+            nodes.push({
+              nodeId: row * columnCount + column + 1,
+              latitude,
+              longitude,
+            });
+          }
+        }
+
+        return nodes;
+      }
+
+      function haversineDistanceKm(latitude1, longitude1, latitude2, longitude2) {
+        const toRadians = (degrees) => (degrees * Math.PI) / 180;
+        const latitude1Radians = toRadians(latitude1);
+        const latitude2Radians = toRadians(latitude2);
+        const latitudeDifference = toRadians(latitude2 - latitude1);
+        const longitudeDifference = toRadians(longitude2 - longitude1);
+        const sinLatitude = Math.sin(latitudeDifference / 2);
+        const sinLongitude = Math.sin(longitudeDifference / 2);
+        const a =
+          sinLatitude * sinLatitude +
+          Math.cos(latitude1Radians) *
+            Math.cos(latitude2Radians) *
+            sinLongitude *
+            sinLongitude;
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return EARTH_RADIUS_KM * c;
+      }
+
+      function findNearestTwo(point, nodes) {
+        let closest = null;
+        let secondClosest = null;
+
+        for (const node of nodes) {
+          const candidate = {
+            nodeId: node.nodeId,
+            distanceKm: haversineDistanceKm(
+              point.latitude,
+              point.longitude,
+              node.latitude,
+              node.longitude,
+            ),
+          };
+          const comesBefore = (left, right) =>
+            left.distanceKm < right.distanceKm ||
+            (left.distanceKm === right.distanceKm &&
+              left.nodeId < right.nodeId);
+
+          if (closest === null || comesBefore(candidate, closest)) {
+            secondClosest = closest;
+            closest = candidate;
+          } else if (
+            secondClosest === null ||
+            comesBefore(candidate, secondClosest)
+          ) {
+            secondClosest = candidate;
+          }
+        }
+
+        if (closest === null || secondClosest === null) {
+          throw new Error("The configured grid must contain at least two nodes.");
+        }
+
+        return { closest, secondClosest };
+      }
+
+      function createPoint(pointNumber, nodes) {
+        const point = {
+          pointNumber,
+          latitude:
+            BOUNDARY.southLatitude +
+            Math.random() *
+              (BOUNDARY.northLatitude - BOUNDARY.southLatitude),
+          longitude:
+            BOUNDARY.westLongitude +
+            Math.random() *
+              (BOUNDARY.eastLongitude - BOUNDARY.westLongitude),
+        };
+        const nearest = findNearestTwo(point, nodes);
+
+        return {
+          ...point,
+          closestNodeId: nearest.closest.nodeId,
+          closestDistanceKm: nearest.closest.distanceKm,
+          secondClosestNodeId: nearest.secondClosest.nodeId,
+          secondClosestDistanceKm: nearest.secondClosest.distanceKm,
+        };
+      }
+
+      function formatCoordinate(value) {
+        return value.toFixed(6);
+      }
+
+      function addPointMarker(point) {
+        const icon = L.divIcon({
+          className: "",
+          html: `<span class="point-marker">${point.pointNumber}</span>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+        });
+        L.marker([point.latitude, point.longitude], { icon })
+          .bindPopup(
+            `<strong>Point ${point.pointNumber}</strong><br>${formatCoordinate(point.latitude)}, ${formatCoordinate(point.longitude)}`,
+          )
+          .addTo(markerLayer);
+      }
+
+      function renderResults(points) {
+        resultsBody.replaceChildren();
+
+        for (const point of points) {
+          const row = document.createElement("tr");
+          const values = [
+            point.pointNumber,
+            `${formatCoordinate(point.latitude)}, ${formatCoordinate(point.longitude)}`,
+            point.closestNodeId,
+            point.closestDistanceKm.toFixed(3),
+            point.secondClosestNodeId,
+            point.secondClosestDistanceKm.toFixed(3),
+          ];
+
+          for (const value of values) {
+            const cell = document.createElement("td");
+            cell.textContent = String(value);
+            row.append(cell);
+          }
+
+          resultsBody.append(row);
+        }
+      }
+
+      function generateTestDataset() {
+        const nodes = generateNodes();
+        const points = Array.from({ length: 5 }, (_, index) =>
+          createPoint(index + 1, nodes),
+        );
+
+        return {
+          schemaVersion: 1,
+          algorithmVersion: ALGORITHM_VERSION,
+          generatedAtUtc: new Date().toISOString(),
+          boundary: BOUNDARY,
+          grid: {
+            spacingKm: GRID_SPACING_KM,
+            earthRadiusKm: EARTH_RADIUS_KM,
+          },
+          points,
+        };
+      }
+
+      document.getElementById("generate").addEventListener("click", () => {
+        try {
+          currentDataset = generateTestDataset();
+          markerLayer.clearLayers();
+          currentDataset.points.forEach(addPointMarker);
+          renderResults(currentDataset.points);
+          downloadButton.disabled = false;
+        } catch (error) {
+          currentDataset = null;
+          downloadButton.disabled = true;
+          resultsBody.replaceChildren();
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 6;
+          cell.textContent = `Unable to generate points: ${error.message}`;
+          row.append(cell);
+          resultsBody.append(row);
+        }
+      });
+
+      downloadButton.addEventListener("click", () => {
+        if (currentDataset === null) {
+          return;
+        }
+
+        const blob = new Blob([JSON.stringify(currentDataset, null, 2)], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "vooka-node-test.json";
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+    </script>
+  </body>
+</html>

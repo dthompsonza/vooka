@@ -134,3 +134,36 @@ NodeService flow in [VOOKA-TECHNICAL.md](VOOKA-TECHNICAL.md). Do not use a
 guessed location if geolocation or manual selection fails. Keep node selection
 local to the caller; this document specifies a reusable algorithm rather than
 a new API route.
+
+## Cross-platform test harness
+
+Keep the verification harness separate from the production UI and API under
+`rad/test-nodes/`.
+
+- `index.html` is a standalone Leaflet page using the same bounding box and
+  grid definition above. A **Generate 5 points** action replaces the current
+  run with five randomly selected GPS points, uniformly sampled within the
+  latitude/longitude ranges of the box. Show point numbers 1–5 on the map and
+  in a five-row table below it.
+- For each point, rank every generated node by Haversine distance. Display the
+  point's GPS coordinates, closest and second-closest node IDs, and distances.
+  Break exact distance ties by ascending `NodeID` so independent
+  implementations choose the same order. Keep full precision in the
+  calculations and JSON; display coordinates to six decimal places.
+- Provide a JSON download action for the current run. The file records a
+  schema version, grid/algorithm version, bounding box, and the five numbered
+  points. Each point includes its coordinates and the expected first and
+  second node IDs (and distances), providing explicit browser-generated
+  expected results for the verifier.
+- Put a standalone C# console verifier in the same folder, targeting .NET 10
+  (the latest LTS target). It accepts the exported JSON path, validates its
+  schema and grid version, independently generates the canonical grid and
+  recalculates the nearest two nodes for each point. Compare node IDs with the
+  JSON expectations and report each point in green when both IDs match or red
+  when either differs; show expected and calculated IDs and distances.
+- Return a nonzero process exit code for a mismatch or invalid input, and zero
+  only when all five point results match. Invalid files and unsupported grid
+  versions must be reported as errors, not treated as matching results.
+- Do not add a production API dependency or reuse the browser's calculated
+  answers in the C# calculation. The purpose is to detect algorithm or
+  precision drift between independent JavaScript and .NET implementations.
