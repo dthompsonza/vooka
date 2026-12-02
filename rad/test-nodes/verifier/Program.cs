@@ -24,15 +24,24 @@ internal static class NodeVerifier
 
     public static async Task<int> RunAsync(string[] args)
     {
-        if (args.Length != 1)
+        if (args.Length > 1)
         {
-            Console.Error.WriteLine("Usage: dotnet run -- <path-to-json-export>");
+            Console.Error.WriteLine(
+                "Usage: dotnet run -- [<path-to-json-export>]");
             return 2;
         }
 
         try
         {
-            var json = await File.ReadAllTextAsync(args[0]);
+            var jsonPath = args.Length == 1
+                ? args[0]
+                : SelectJsonFileFromDownloads();
+            if (jsonPath is null)
+            {
+                return 2;
+            }
+
+            var json = await File.ReadAllTextAsync(jsonPath);
             var dataset = JsonSerializer.Deserialize<TestDataset>(json, JsonOptions)
                 ?? throw new InvalidDataException("The JSON document is empty.");
             ValidateDataset(dataset);
@@ -71,6 +80,56 @@ internal static class NodeVerifier
         {
             Console.Error.WriteLine($"Unable to verify JSON export: {exception.Message}");
             return 2;
+        }
+    }
+
+    private static string? SelectJsonFileFromDownloads()
+    {
+        var userProfile = Environment.GetFolderPath(
+            Environment.SpecialFolder.UserProfile);
+        var downloadsFolder = Path.Combine(userProfile, "Downloads");
+        var jsonFiles = Directory.Exists(downloadsFolder)
+            ? Directory.EnumerateFiles(downloadsFolder)
+                .Where(path => string.Equals(
+                    Path.GetExtension(path),
+                    ".json",
+                    StringComparison.OrdinalIgnoreCase))
+                .OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(Path.GetFileName, StringComparer.Ordinal)
+                .ToArray()
+            : [];
+
+        if (jsonFiles.Length == 0)
+        {
+            Console.Error.WriteLine(
+                $"No .json files found in the Downloads folder: {downloadsFolder}");
+            return null;
+        }
+
+        Console.WriteLine($"JSON files in {downloadsFolder}:");
+        for (var index = 0; index < jsonFiles.Length; index++)
+        {
+            Console.WriteLine($"  {index + 1}. {Path.GetFileName(jsonFiles[index])}");
+        }
+
+        while (true)
+        {
+            Console.Write($"Select a file (1-{jsonFiles.Length}): ");
+            var input = Console.ReadLine();
+            if (input is null)
+            {
+                Console.Error.WriteLine("No file selection was provided.");
+                return null;
+            }
+
+            if (int.TryParse(input, out var selection) &&
+                selection >= 1 &&
+                selection <= jsonFiles.Length)
+            {
+                return jsonFiles[selection - 1];
+            }
+
+            Console.WriteLine($"Enter a number from 1 to {jsonFiles.Length}.");
         }
     }
 

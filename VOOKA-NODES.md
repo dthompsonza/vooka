@@ -161,6 +161,11 @@ Keep the verification harness separate from the production UI and API under
   recalculates the nearest two nodes for each point. Compare node IDs with the
   JSON expectations and report each point in green when both IDs match or red
   when either differs; show expected and calculated IDs and distances.
+- When launched without a JSON path, the verifier looks in the current user's
+  Downloads folder for top-level `.json` files, lists them in filename order,
+  and prompts the user to select one for verification. If no JSON files are
+  found, report that clearly and exit with a nonzero status. Keep the existing
+  explicit-path invocation available for scripted use.
 - Return a nonzero process exit code for a mismatch or invalid input, and zero
   only when all five point results match. Invalid files and unsupported grid
   versions must be reported as errors, not treated as matching results.
