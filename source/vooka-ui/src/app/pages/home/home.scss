@@ -97,41 +97,16 @@
   }
 }
 
-.category-content {
-  display: flex;
+.category-label {
+  display: block;
   width: 100%;
   min-height: 44px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  padding-top: 11px;
   text-align: left;
-}
-
-.category-title {
-  flex: 0 1 auto;
   font-size: 1.15rem;
   font-weight: 800;
   color: #fff;
   text-shadow: 0 1px 2px rgb(35 35 35 / 80%);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.category-count {
-  display: grid;
-  min-width: 32px;
-  height: 32px;
-  padding-inline: 5px;
-  place-items: center;
-  border-radius: 8px;
-  background: rgb(0 0 0 / 18%);
-  color: #fff;
-  font-size: 1.15rem;
-  font-weight: 800;
-  text-shadow: 0 1px 2px rgb(35 35 35 / 80%);
-  flex: 0 0 auto;
-  margin-left: auto;
-  white-space: nowrap;
 }
 
 .category-massage {

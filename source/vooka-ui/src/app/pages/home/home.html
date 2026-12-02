@@ -26,14 +26,8 @@
             (click)="toggleCategory(category.id)"
             (pointerenter)="handlePointerEnter($event)"
           >
-            <span class="category-content">
-              <span class="category-title">{{ category.id }}</span>
-              <span
-                class="category-count"
-                [attr.aria-label]="category.profiles.length + ' profiles'"
-              >
-                {{ category.profiles.length }}
-              </span>
+            <span class="category-label">
+              {{ category.id }} - {{ category.profiles.length }}
             </span>
           </button>
 

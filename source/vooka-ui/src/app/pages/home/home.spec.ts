@@ -27,19 +27,16 @@ describe('HomePage', () => {
     expect(compiled.textContent).not.toContain('Explore local providers');
   });
 
-  it('shows category counts as compact number-only badges', async () => {
+  it('shows category descriptions and counts as left-aligned text', async () => {
     const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
     await Promise.resolve();
     fixture.detectChanges();
 
-    const counts = fixture.nativeElement.querySelectorAll('.category-count');
-    expect(counts.length).toBe(4);
-    expect(
-      Array.from(counts as NodeListOf<Element>).every(
-        (count) => !count.textContent?.includes('profiles'),
-      ),
-    ).toBe(true);
+    const labels = fixture.nativeElement.querySelectorAll('.category-label');
+    expect(labels.length).toBe(4);
+    expect(labels[0].textContent?.replace(/\s+/g, ' ').trim()).toBe('Massage - 3');
+    expect(fixture.nativeElement.querySelector('.category-count')).toBeNull();
   });
 
   it('uses the entire category header to toggle expansion without an icon', async () => {

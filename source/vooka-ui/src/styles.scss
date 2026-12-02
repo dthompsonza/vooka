@@ -41,6 +41,23 @@ h6 {
   border-radius: 4px;
 }
 
+.category-bar {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.category-bar .mdc-button__label,
+.category-bar .category-label {
+  width: 100%;
+  text-align: left;
+}
+
+.category-bar .mdc-button__label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
 * {
   box-sizing: border-box;
 }
