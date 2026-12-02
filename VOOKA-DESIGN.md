@@ -14,6 +14,7 @@ This index and its linked documents form VOOKA's source of truth. Together they 
 - [Product specification](VOOKA-PRODUCT.md): product scope, navigation, signup, accounts, provider profiles, and product decisions.
 - [Experience and visual design](VOOKA-UX.md): visual system, responsive layout, profile graphics, hours, and UX decisions.
 - [Technical architecture and operations](VOOKA-TECHNICAL.md): client, APIs, data/auth, hosting, deployment, and operational decisions.
+- [Node generation and selection](VOOKA-NODES.md): shared bounding box, deterministic 5 km grid generation, stable node IDs, and radius-based selection.
 - [Privacy, consent, and legal requirements](VOOKA-PRIVACY.md): POPIA, consent, personal-data handling, and legal review.
 
 ## Change and approval process

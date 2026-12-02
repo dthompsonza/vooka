@@ -57,9 +57,10 @@ This document defines the application and backend architecture, APIs, data platf
 - The client-side node-selection algorithm uses `searchLocation` to determine
   which `NodeID` values to request. The default search radius is 20 km; the
   user may choose 5–100 km. The exact algorithm, grid origin, projection, edge
-  rules, and ID calculation remain open design decisions. The server does not
+  rules, and ID calculation are specified in
+  [VOOKA-NODES.md](VOOKA-NODES.md). The initial grid uses the South Africa
+  bounding box and 5 km nominal spacing defined there. The server does not
   perform nearby-node or other geospatial queries for this flow.
-- Nodes are spaced approximately 10 km apart.
 - To find profiles, the client selects candidate node IDs using its
   node-selection algorithm and requests `/nodes/{NodeID}` directly. A 404
   means that node has no profile data; continue to the next candidate. Use the
@@ -365,5 +366,6 @@ This document defines the application and backend architecture, APIs, data platf
 
 ## Open technical and operational decisions
 
-- Finalize the 10 km node-grid origin, projection, edge rules, and ID calculation.
+- Confirm persisted/API NodeID records use the grid definition and version in
+  [VOOKA-NODES.md](VOOKA-NODES.md) before deploying node selection.
 - Define backup/recovery, monitoring, quota alerts, and support/incident response before production launch.
